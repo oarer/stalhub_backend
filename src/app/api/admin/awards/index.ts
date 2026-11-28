@@ -42,14 +42,24 @@ const categoryBody = t.Object({
 			t.Literal('UPDATES'),
 			t.Literal('CLAN'),
 			t.Literal('PLAYER'),
+			t.Literal('WEAPON'),
 		])
 	),
 	position: t.Optional(t.Integer()),
 	image_url: t.Optional(t.Union([t.String(), t.Null()])),
+	allow_suggestions: t.Optional(t.Boolean()),
 })
 
 const nomineeBody = t.Object({
 	name: t.Optional(t.String()),
+	status: t.Optional(
+		t.Union([
+			t.Literal('APPROVED'),
+			t.Literal('PENDING'),
+			t.Literal('REJECTED'),
+		])
+	),
+	rejection_reason: t.Optional(t.Union([t.String(), t.Null()])),
 	description_i18n: t.Optional(t.Unknown()),
 	date: t.Optional(t.Union([t.String(), t.Null()])),
 	patch_url: t.Optional(t.Union([t.String(), t.Null()])),
@@ -139,10 +149,26 @@ export const adminAwardsRoutes = createElysia().group('/awards', (app) =>
 		)
 		.get(
 			'/:campaignId/categories/:categoryId/nominees',
-			{ beforeHandle: guard, params: categoryParams },
-			({ params, set }) =>
+			{
+				beforeHandle: guard,
+				params: categoryParams,
+				query: t.Object({
+					status: t.Optional(
+						t.Union([
+							t.Literal('APPROVED'),
+							t.Literal('PENDING'),
+							t.Literal('REJECTED'),
+						])
+					),
+				}),
+			},
+			({ params, query, set }) =>
 				respond(set, async () =>
-					service.nominees(params.campaignId, params.categoryId)
+					service.nominees(
+						params.campaignId,
+						params.categoryId,
+						query.status
+					)
 				)
 		)
 		.post(

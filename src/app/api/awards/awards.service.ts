@@ -9,6 +9,7 @@ import {
 } from './player-lookup.service'
 import { normalizePlayerName, topPlayerNominees } from './player-top'
 import { normalizeSocialLinks } from './social-links'
+import { findWeapon, searchWeapons } from './weapon-catalog.service'
 
 export type Locale = 'ru' | 'en' | 'es' | 'fr' | 'ko'
 export type AwardError = {
@@ -28,6 +29,7 @@ const kindMap = {
 	UPDATES: 'updates',
 	CLAN: 'clan',
 	PLAYER: 'player',
+	WEAPON: 'weapon',
 } as const
 const TOP_PLAYERS_LIMIT = 10
 const campaignSelect = {
@@ -46,8 +48,10 @@ const campaignSelect = {
 			description_i18n: true,
 			kind: true,
 			image_url: true,
+			allow_suggestions: true,
 			nominees: {
 				orderBy: { position: 'asc' },
+				where: { status: 'APPROVED' },
 				select: {
 					id: true,
 					name: true,
@@ -63,6 +67,7 @@ const campaignSelect = {
 					player_uuid: true,
 					player_region: true,
 					player_alliance: true,
+					weapon_id: true,
 					clan: { select: { alliance: true } },
 				},
 			},
@@ -110,6 +115,7 @@ function publicNominee(row: Nominee, kind: string, locale: Locale) {
 			player_region: row.player_region,
 			player_alliance: row.player_alliance,
 		})
+	if (kind === 'weapon') result.weapon_id = row.weapon_id
 	if (kind === 'clan')
 		Object.assign(result, {
 			clan_id: row.clan_id,
@@ -148,6 +154,7 @@ function publicCategory(
 			description: localized(category.description_i18n, locale),
 			kind,
 			image_url: category.image_url,
+			allow_suggestions: category.allow_suggestions,
 			my_vote_nominee_id: myVoteId,
 			nominees,
 			top: topPlayerNominees(ranked, TOP_PLAYERS_LIMIT).map((row) => ({
@@ -167,6 +174,7 @@ function publicCategory(
 		description: localized(category.description_i18n, locale),
 		kind,
 		image_url: category.image_url,
+		allow_suggestions: category.allow_suggestions,
 		my_vote_nominee_id: myVoteId,
 		nominees,
 	}
@@ -400,6 +408,7 @@ export async function getResults(locale: Locale) {
 				player_uuid: n.player_uuid,
 				player_region: n.player_region,
 				player_alliance: n.player_alliance,
+				weapon_id: n.weapon_id,
 				clan_faction:
 					(typeof n.clan_faction === 'string'
 						? n.clan_faction
@@ -673,6 +682,10 @@ export async function voteForPlayer(
 	return nominee
 }
 
+export async function searchAwardWeapons(query: string, limit?: number) {
+	return { items: await searchWeapons(query, limit) }
+}
+
 export async function searchAwardPlayers(
 	categoryId: string,
 	query: string
@@ -745,6 +758,136 @@ export async function searchAwardPlayers(
 			region: candidate.region,
 			nominee_id: nomineeId(candidate),
 		})),
+	}
+}
+
+const SUGGESTION_CAP = 50
+const SUGGESTION_PER_USER = 5
+const SUGGESTION_LINKS_LIMIT = 5
+
+export type SuggestNomineeInput = {
+	name?: string
+	description?: string
+	social_links?: { label: string; url: string }[]
+	weapon_id?: string
+}
+
+function normalizeSuggestionLinks(
+	links: SuggestNomineeInput['social_links']
+) {
+	if (!links || links.length === 0) return []
+	if (links.length > SUGGESTION_LINKS_LIMIT)
+		throw err(422, 'invalid_social_links')
+	return links.map((link) => {
+		const label = link.label.trim().slice(0, 60)
+		const url = link.url.trim()
+		if (!label || !/^https?:\/\//.test(url))
+			throw err(422, 'invalid_social_links')
+		return { label, url }
+	})
+}
+
+export async function suggestNominee(
+	userId: number,
+	categoryId: string,
+	input: SuggestNomineeInput
+) {
+	const category = await prisma.awardCategory.findUnique({
+		where: { id: categoryId },
+		select: {
+			id: true,
+			kind: true,
+			allow_suggestions: true,
+			campaign: { select: { id: true, status: true, ends_at: true } },
+		},
+	})
+	const isWeapon = category?.kind === 'WEAPON'
+	if (
+		!category ||
+		category.kind === 'CLAN' ||
+		category.kind === 'PLAYER' ||
+		(!category.allow_suggestions && !isWeapon)
+	)
+		throw err(422, 'invalid_category')
+
+	let name = ''
+	let description = ''
+	let socialLinks: { label: string; url: string }[] = []
+	let weaponId: string | null = null
+	let avatarUrl: string | null = null
+
+	if (isWeapon) {
+		if (!input.weapon_id) throw err(422, 'invalid_weapon')
+		const weapon = await findWeapon(input.weapon_id)
+		if (!weapon) throw err(422, 'invalid_weapon')
+		name = weapon.name
+		weaponId = weapon.id
+		avatarUrl = weapon.icon_url
+	} else {
+		name = (input.name ?? '').trim().replace(/\s+/g, ' ')
+		if (name.length < 2 || name.length > 100)
+			throw err(422, 'invalid_name')
+		description = input.description?.trim().slice(0, 500) ?? ''
+		socialLinks = normalizeSuggestionLinks(input.social_links)
+	}
+
+	if (category.campaign.status !== 'VOTING') throw err(422, 'not_voting')
+	if (category.campaign.ends_at && category.campaign.ends_at <= new Date())
+		throw err(422, 'ended')
+
+	const total = await prisma.awardNominee.count({
+		where: {
+			nominated_by: userId,
+			status: { not: 'REJECTED' },
+			category: { campaign_id: category.campaign.id },
+		},
+	})
+	if (total >= SUGGESTION_PER_USER) throw err(429, 'too_many_requests')
+
+	const categoryTotal = await prisma.awardNominee.count({
+		where: { category_id: categoryId, status: { not: 'REJECTED' } },
+	})
+	if (categoryTotal >= SUGGESTION_CAP)
+		throw err(400, 'category_cap_exceeded')
+
+	const cooldown = `awards:suggest:${userId}`
+	if (!(await redis.set(cooldown, '1', 'NX', 'EX', '15')))
+		throw err(429, 'cooldown', { cooldown_seconds: 15 })
+
+	const duplicate = await prisma.awardNominee.findFirst({
+		where: {
+			category_id: categoryId,
+			status: { not: 'REJECTED' },
+			...(weaponId
+				? { weapon_id: weaponId }
+				: { name: { equals: name, mode: 'insensitive' as const } }),
+		},
+		select: { id: true, status: true },
+	})
+	if (duplicate) throw err(409, 'already_nominated')
+
+	try {
+		const nominee = await prisma.awardNominee.create({
+			data: {
+				category_id: categoryId,
+				name,
+				weapon_id: weaponId ?? undefined,
+				avatar_url: avatarUrl ?? undefined,
+				description_i18n: description
+					? ({ ru: description } as Prisma.InputJsonValue)
+					: undefined,
+				social_links: socialLinks as unknown as Prisma.InputJsonValue,
+				nominated_by: userId,
+				status: 'PENDING',
+				position: categoryTotal,
+			},
+			select: { id: true, status: true, created_at: true },
+		})
+		return nominee
+	} catch (error) {
+		if ((error as { code?: string }).code === 'P2002')
+			throw err(409, 'already_nominated')
+		throw error
 	}
 }
 

@@ -1,4 +1,4 @@
-import type { Prisma } from 'generated/prisma/client'
+import { Prisma } from 'generated/prisma/client'
 import { logAdminAction } from '@/lib/admin-audit'
 import { prisma } from '@/lib/prisma'
 import { deleteUpload, putUpload } from '@/lib/uploads'
@@ -22,6 +22,7 @@ const KIND: Record<string, string> = {
 	UPDATES: 'updates',
 	CLAN: 'clan',
 	PLAYER: 'player',
+	WEAPON: 'weapon',
 }
 
 const REQUIRED_LOCALES = ['ru'] as const
@@ -49,9 +50,14 @@ const NOMINEE_SELECT = {
 	clan_name: true,
 	clan_tag: true,
 	clan_member_count: true,
+	weapon_id: true,
 	nominated_by: true,
 	position: true,
 	manual_place: true,
+	status: true,
+	rejection_reason: true,
+	reviewed_by: true,
+	reviewed_at: true,
 	created_at: true,
 	updated_at: true,
 } satisfies Prisma.AwardNomineeSelect
@@ -146,7 +152,12 @@ export async function categories(id: string) {
 					title_i18n: true,
 					description_i18n: true,
 					image_url: true,
-					_count: { select: { nominees: true } },
+					allow_suggestions: true,
+					_count: {
+						select: {
+							nominees: true,
+						},
+					},
 				},
 			},
 		},
@@ -161,11 +172,19 @@ export async function categories(id: string) {
 	}
 }
 
-export async function nominees(campaignId: string, categoryId: string) {
+export async function nominees(
+	campaignId: string,
+	categoryId: string,
+	status?: 'APPROVED' | 'PENDING' | 'REJECTED'
+) {
 	const r = await prisma.awardCategory.findFirst({
 		where: { id: categoryId, campaign_id: campaignId },
 		select: {
-			nominees: { orderBy: { position: 'asc' }, select: NOMINEE_SELECT },
+			nominees: {
+				orderBy: { position: 'asc' },
+				where: status ? { status } : undefined,
+				select: NOMINEE_SELECT,
+			},
 		},
 	})
 	if (!r) throw { status: 404, code: 'not_found' }
@@ -326,9 +345,10 @@ export async function createCategory(
 		slug?: string
 		title_i18n: unknown
 		description_i18n?: unknown
-		kind?: 'NOMINEES' | 'UPDATES' | 'CLAN' | 'PLAYER'
+		kind?: 'NOMINEES' | 'UPDATES' | 'CLAN' | 'PLAYER' | 'WEAPON'
 		position?: number
 		image_url?: string | null
+		allow_suggestions?: boolean
 	},
 	actor: number
 ) {
@@ -357,6 +377,7 @@ export async function createCategory(
 				kind: input.kind ?? 'NOMINEES',
 				position: input.position ?? 0,
 				image_url: input.image_url,
+				allow_suggestions: input.allow_suggestions ?? false,
 			},
 			select: {
 				id: true,
@@ -367,6 +388,7 @@ export async function createCategory(
 				description_i18n: true,
 				position: true,
 				image_url: true,
+				allow_suggestions: true,
 			},
 		})
 	} catch (e) {
@@ -420,7 +442,11 @@ export async function createNominee(
 		select: { kind: true, _count: { select: { nominees: true } } },
 	})
 	if (!c) throw { status: 404, code: 'not_found' }
-	if (c.kind === 'CLAN' || c.kind === 'PLAYER')
+	if (
+		c.kind === 'CLAN' ||
+		c.kind === 'PLAYER' ||
+		c.kind === 'WEAPON'
+	)
 		throw { status: 422, code: 'clan_nominees_readonly' }
 	const m = missing(input.description_i18n, c.kind === 'NOMINEES')
 	if (m.length) throw { status: 422, code: 'missing_locales', locales: m }
@@ -501,6 +527,7 @@ export async function results(
 					description_i18n: true,
 					image_url: true,
 					nominees: {
+						where: { status: 'APPROVED' },
 						select: {
 							id: true,
 							name: true,
@@ -513,6 +540,7 @@ export async function results(
 							clan_name: true,
 							clan_tag: true,
 							clan_member_count: true,
+							weapon_id: true,
 							clan: { select: { alliance: true } },
 							manual_place: true,
 							votes: {
@@ -561,6 +589,7 @@ export async function results(
 					clan_name: n?.clan_name ?? null,
 					clan_tag: n?.clan_tag ?? null,
 					clan_member_count: n?.clan_member_count ?? null,
+					weapon_id: n?.weapon_id ?? null,
 					clan_faction: n?.clan?.alliance ?? null,
 				}
 			}),
@@ -635,9 +664,10 @@ export async function patchCategory(
 		slug?: string
 		title_i18n?: unknown
 		description_i18n?: unknown
-		kind?: 'NOMINEES' | 'UPDATES' | 'CLAN' | 'PLAYER'
+		kind?: 'NOMINEES' | 'UPDATES' | 'CLAN' | 'PLAYER' | 'WEAPON'
 		position?: number
 		image_url?: string | null
+		allow_suggestions?: boolean
 	},
 	actor: number
 ) {
@@ -684,6 +714,7 @@ export async function patchCategory(
 				kind: input.kind,
 				position: input.position,
 				image_url: input.image_url,
+				allow_suggestions: input.allow_suggestions,
 			},
 			select: {
 				id: true,
@@ -694,6 +725,7 @@ export async function patchCategory(
 				description_i18n: true,
 				position: true,
 				image_url: true,
+				allow_suggestions: true,
 			},
 		})
 		if (
@@ -722,6 +754,8 @@ export async function patchNominee(
 		patch_url?: string | null
 		avatar_url?: string | null
 		social_links?: { label: string; url: string }[]
+		status?: 'APPROVED' | 'PENDING' | 'REJECTED'
+		rejection_reason?: string | null
 	},
 	actor: number
 ) {
@@ -791,6 +825,15 @@ export async function patchNominee(
 				input.social_links !== undefined
 					? (input.social_links as unknown as Prisma.InputJsonValue)
 					: undefined,
+			status: input.status,
+			rejection_reason:
+				input.status === 'REJECTED'
+					? (input.rejection_reason ?? null)
+					: input.status
+						? null
+						: undefined,
+			reviewed_by: input.status ? actor : undefined,
+			reviewed_at: input.status ? new Date() : undefined,
 		},
 		select: NOMINEE_SELECT,
 	})
@@ -1004,30 +1047,164 @@ export async function stats(campaignId: string) {
 		select: {
 			id: true,
 			categories: {
+				orderBy: { position: 'asc' },
 				select: {
 					id: true,
-					_count: { select: { votes: true } },
-					votes: {
-						where: { excluded_at: null },
-						select: { id: true },
+					slug: true,
+					kind: true,
+					title_i18n: true,
+					nominees: {
+						orderBy: { position: 'asc' },
+						where: { status: 'APPROVED' },
+						select: { id: true, name: true, avatar_url: true },
 					},
 				},
 			},
 		},
 	})
 	if (!campaign) throw { status: 404, code: 'not_found' }
-	const categories = campaign.categories.map((c) => {
-		const active = c.votes.length
-		const all = c._count.votes
+
+	const exbo_users = await prisma.user.count({
+		where: { exbo_auth: { isNot: null } },
+	})
+	const categoryIds = campaign.categories.map((category) => category.id)
+	const emptyTimeline = {
+		granularity: 'day' as 'hour' | 'day',
+		buckets: [] as { at: string; votes: number }[],
+	}
+	if (categoryIds.length === 0)
 		return {
-			id: c.id,
-			votes_count: active,
-			excluded_count: all - active,
+			total: 0,
+			excluded: 0,
+			unique_voters: 0,
+			exbo_voters: 0,
+			exbo_users,
+			turnout: 0,
+			timeline: emptyTimeline,
+			categories: [],
+		}
+
+	const where = { category_id: { in: categoryIds } }
+	const [activeCounts, excludedCounts, voterRows, exboVoterRows, spanRows] =
+		await Promise.all([
+			prisma.awardVote.groupBy({
+				by: ['nominee_id'],
+				where: { ...where, excluded_at: null },
+				_count: { _all: true },
+			}),
+			prisma.awardVote.groupBy({
+				by: ['nominee_id'],
+				where: { ...where, excluded_at: { not: null } },
+				_count: { _all: true },
+			}),
+			prisma.$queryRaw<{ count: number }[]>(Prisma.sql`
+				SELECT COUNT(DISTINCT "user_id")::int AS count
+				FROM "award_votes"
+				WHERE "category_id" IN (${Prisma.join(categoryIds)})
+					AND "excluded_at" IS NULL
+			`),
+			prisma.$queryRaw<{ count: number }[]>(Prisma.sql`
+				SELECT COUNT(DISTINCT v."user_id")::int AS count
+				FROM "award_votes" v
+				JOIN "EXBOAuth" e ON e."userid" = v."user_id"
+				WHERE v."category_id" IN (${Prisma.join(categoryIds)})
+					AND v."excluded_at" IS NULL
+			`),
+			prisma.$queryRaw<{ first: Date | null; last: Date | null }[]>(
+				Prisma.sql`
+					SELECT MIN("created_at") AS first, MAX("created_at") AS last
+					FROM "award_votes"
+					WHERE "category_id" IN (${Prisma.join(categoryIds)})
+						AND "excluded_at" IS NULL
+				`
+			),
+		])
+
+	const active = new Map(
+		activeCounts.map((row) => [row.nominee_id, row._count._all])
+	)
+	const excluded = new Map(
+		excludedCounts.map((row) => [row.nominee_id, row._count._all])
+	)
+
+	const categories = campaign.categories.map((category) => {
+		const nominees = category.nominees
+			.map((nominee) => ({
+				id: nominee.id,
+				name: nominee.name,
+				avatar_url: nominee.avatar_url,
+				votes_count: active.get(nominee.id) ?? 0,
+				excluded_count: excluded.get(nominee.id) ?? 0,
+				share: 0,
+			}))
+			.sort((a, b) => b.votes_count - a.votes_count)
+		const votes_count = nominees.reduce((n, item) => n + item.votes_count, 0)
+		const excluded_count = nominees.reduce(
+			(n, item) => n + item.excluded_count,
+			0
+		)
+		for (const nominee of nominees)
+			nominee.share = votes_count
+				? Math.round((nominee.votes_count / votes_count) * 1000) / 10
+				: 0
+		return {
+			id: category.id,
+			slug: category.slug,
+			kind: KIND[category.kind],
+			title_i18n: category.title_i18n,
+			votes_count,
+			excluded_count,
+			nominees_count: nominees.length,
+			nominees,
 		}
 	})
+
+	const first = spanRows[0]?.first
+	const last = spanRows[0]?.last
+	let timeline = emptyTimeline
+	if (first && last) {
+		const granularity: 'hour' | 'day' =
+			last.getTime() - first.getTime() <= 3 * 86_400_000
+				? 'hour'
+				: 'day'
+		const buckets = await prisma.$queryRaw<
+			{ bucket: Date; votes: number }[]
+		>(Prisma.sql`
+			SELECT date_trunc(${Prisma.raw(`'${granularity}'`)}, "created_at") AS bucket, COUNT(*)::int AS votes
+			FROM "award_votes"
+			WHERE "category_id" IN (${Prisma.join(categoryIds)})
+				AND "excluded_at" IS NULL
+			GROUP BY 1
+			ORDER BY 1
+		`)
+		timeline = {
+			granularity,
+			buckets: buckets.map((row) => ({
+				at: new Date(row.bucket).toISOString(),
+				votes: Number(row.votes),
+			})),
+		}
+	}
+
+	const total = categories.reduce((n, category) => n + category.votes_count, 0)
+	const unique_voters = Number(voterRows[0]?.count ?? 0)
+	const exbo_voters = Number(exboVoterRows[0]?.count ?? 0)
 	return {
-		total: categories.reduce((n, c) => n + c.votes_count, 0),
-		excluded: categories.reduce((n, c) => n + c.excluded_count, 0),
+		total,
+		excluded: categories.reduce(
+			(n, category) => n + category.excluded_count,
+			0
+		),
+		unique_voters,
+		exbo_voters,
+		exbo_users,
+		turnout: exbo_users
+			? Math.min(
+					100,
+					Math.round((exbo_voters / exbo_users) * 1000) / 10
+				)
+			: 0,
+		timeline,
 		categories,
 	}
 }

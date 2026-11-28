@@ -11,6 +11,8 @@ import {
 	nominate,
 	playerTop,
 	searchAwardPlayers,
+	searchAwardWeapons,
+	suggestNominee,
 	vote,
 	voteForPlayer,
 } from './awards.service'
@@ -37,6 +39,25 @@ const nominationBody = t.Object({
 const playerVoteBody = t.Object({
 	category_id: t.String({ minLength: 1 }),
 	player_name: t.String({ minLength: 1, maxLength: 64 }),
+})
+const suggestionBody = t.Object({
+	category_id: t.String({ minLength: 1 }),
+	name: t.Optional(t.String({ minLength: 2, maxLength: 100 })),
+	weapon_id: t.Optional(t.String({ minLength: 1, maxLength: 64 })),
+	description: t.Optional(t.String({ maxLength: 500 })),
+	social_links: t.Optional(
+		t.Array(
+			t.Object({
+				label: t.String({ minLength: 1, maxLength: 60 }),
+				url: t.String({ minLength: 1 }),
+			}),
+			{ maxItems: 5 }
+		)
+	),
+})
+const weaponSearchQuery = t.Object({
+	q: t.String({ minLength: 2, maxLength: 64 }),
+	limit: t.Optional(t.Numeric({ minimum: 1, maximum: 50 })),
 })
 const playerSearchQuery = t.Object({
 	category_id: t.String({ minLength: 1 }),
@@ -151,6 +172,20 @@ export const awardsRoutes = createElysia().group('/awards', (app) =>
 				)
 		)
 		.get(
+			'/weapons/search',
+			{
+				beforeHandle: [requireAuth, requireRole('awards')],
+				query: weaponSearchQuery,
+			},
+			({ query, set }) =>
+				respond(set, () =>
+					searchAwardWeapons(
+						query.q,
+						query.limit ? Number(query.limit) : undefined
+					)
+				)
+		)
+		.get(
 			'/:year/:slug',
 			{
 				beforeHandle: [requireAuth, requireRole('awards')],
@@ -244,6 +279,40 @@ export const awardsRoutes = createElysia().group('/awards', (app) =>
 						user_id,
 						input.category_id,
 						input.clan_name
+					)
+					set.status = 201
+					return result
+				})
+		)
+		.post(
+			'/suggest',
+			{ beforeHandle: [requireAuth, requireRole('awards')], body: suggestionBody },
+			({ body: input, cookie, jwt, set }) =>
+				respond(set, async () => {
+					const user_id = await resolveAwardsUserId({
+						cookie,
+						jwt,
+					})
+					if (!user_id) {
+						set.status = 401
+						return {
+							error: 'unauthorized',
+							code: 'unauthorized',
+						}
+					}
+					if (!(await exboStatus(user_id))) {
+						set.status = 403
+						return { error: 'not_exbo', code: 'not_exbo' }
+					}
+					const result = await suggestNominee(
+						user_id,
+						input.category_id,
+						{
+							name: input.name,
+							weapon_id: input.weapon_id,
+							description: input.description,
+							social_links: input.social_links,
+						}
 					)
 					set.status = 201
 					return result

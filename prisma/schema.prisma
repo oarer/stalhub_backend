@@ -99,6 +99,13 @@ enum AwardCategoryKind {
   UPDATES
   CLAN
   PLAYER
+  WEAPON
+}
+
+enum AwardNomineeStatus {
+  APPROVED
+  PENDING
+  REJECTED
 }
 
 enum ArticleStatus {
@@ -1606,6 +1613,7 @@ model AwardCategory {
   kind             AwardCategoryKind @default(NOMINEES)
   position         Int               @default(0)
   image_url        String?
+  allow_suggestions Boolean          @default(false)
 
   campaign AwardCampaign  @relation(fields: [campaign_id], references: [id], onDelete: Cascade)
   nominees AwardNominee[]
@@ -1635,6 +1643,11 @@ model AwardNominee {
   player_uuid       String?
   player_region     String?
   player_alliance   String?
+  weapon_id         String?
+  status            AwardNomineeStatus @default(APPROVED)
+  rejection_reason  String?
+  reviewed_by       Int?
+  reviewed_at       DateTime?
   created_at        DateTime  @default(now())
   updated_at        DateTime  @updatedAt
 
@@ -1644,7 +1657,9 @@ model AwardNominee {
 
   @@unique([category_id, clan_id])
   @@unique([category_id, player_uuid])
+  @@unique([category_id, weapon_id])
   @@index([category_id, position])
+  @@index([category_id, status])
   @@map("award_nominees")
 }
 
