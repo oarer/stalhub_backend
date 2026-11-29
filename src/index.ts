@@ -26,6 +26,7 @@ import { logger } from '@/utils/logger'
 import { routes } from './app'
 import { crons } from './crons'
 import { env, TRUST_PROXY_IPS } from './env'
+import { createWsRoutes } from './ws'
 
 function recordUnoError(ip: string, route: string, status: number): void {
 	recordUnoAbuse(ip, { route, status }).catch((err) => {
@@ -234,6 +235,7 @@ export const app = createElysia()
 		recordUnoError(ip, pathname, status)
 	})
 
+	.use(createWsRoutes(allowedOrigins))
 	.use(routes)
 
 	.listen({ port: env.PORT }, ({ hostname, port }) => {

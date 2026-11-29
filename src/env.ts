@@ -166,6 +166,30 @@ const envVariables = z.object({
 		.max(100_000)
 		.default(20),
 
+	HOT_AUCTION_ENABLED: z
+		.string()
+		.default('true')
+		.transform((v) => v.toLowerCase() !== 'false' && v !== '0'),
+	HOT_AUCTION_WS_MAX_PAYLOAD: z.coerce.number().int().default(4096),
+	HOT_AUCTION_TTL_MS: z.coerce
+		.number()
+		.int()
+		.min(1000)
+		.max(120000)
+		.default(15000),
+	HOT_AUCTION_JITTER_MIN_MS: z.coerce.number().int().min(0).default(500),
+	HOT_AUCTION_JITTER_MAX_MS: z.coerce.number().int().min(0).default(2500),
+	HOT_AUCTION_MAX_ITEMS_PER_CONN: z.coerce
+		.number()
+		.int()
+		.min(1)
+		.max(50)
+		.default(2),
+	HOT_AUCTION_MAX_CONNS_PER_USER: z.coerce.number().int().min(0).default(0),
+	HOT_AUCTION_MAX_CONNECTIONS: z.coerce.number().int().min(0).default(0),
+	HOT_AUCTION_MAX_CHANNELS: z.coerce.number().int().min(0).default(500),
+	HOT_AUCTION_HEARTBEAT_MS: z.coerce.number().int().min(1000).default(30000),
+
 	IMAGE_SERVICE_URL: z.string().default('http://localhost:3002'),
 	IMAGE_SERVICE_TIMEOUT_MS: z.coerce
 		.number()

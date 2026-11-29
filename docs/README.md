@@ -28,6 +28,7 @@
 - [loadout.md](loadout.md) — амуниция игрока
 - [barter.md](barter.md) — бартер
 - [auction.md](auction.md) — аукцион
+- [hot-auction.md](hot-auction.md) — текущие лоты UNO через `/ws` и управление в CRM
 - [loot.md](loot.md) — лут
 - [metrics.md](metrics.md) — метрики
 - [clan.md](clan.md) — кланы

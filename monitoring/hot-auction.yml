@@ -1,0 +1,20 @@
+groups:
+  - name: hot-auction
+    rules:
+      - alert: HotAuctionUpstreamErrors
+        expr: |
+          sum by (job, instance) (rate(hot_auction_upstream_requests_total{status!~"ok|aborted"}[5m]))
+            / sum by (job, instance) (rate(hot_auction_upstream_requests_total{status!="aborted"}[5m])) > 0.2
+        for: 5m
+        labels:
+          severity: warning
+      - alert: HotAuctionIdleChannels
+        expr: hot_auction_channels_idle > 100
+        for: 5m
+        labels:
+          severity: warning
+      - alert: HotAuctionBackpressure
+        expr: increase(hot_auction_dropped_total{reason="backpressure"}[5m]) > 20
+        for: 5m
+        labels:
+          severity: warning

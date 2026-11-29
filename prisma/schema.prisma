@@ -1683,3 +1683,24 @@ model AwardVote {
   @@index([category_id, excluded_at])
   @@map("award_votes")
 }
+
+// =================== HOT AUCTION ===================
+
+model HotAuctionConfig {
+  id                 Int      @id @default(1)
+  enabled            Boolean  @default(true)
+  ttl_ms             Int      @default(15000)
+  jitter_min_ms      Int      @default(500)
+  jitter_max_ms      Int      @default(2500)
+  max_items_per_conn Int      @default(2)
+  max_conns_per_user Int      @default(0) // 0 = no limit
+  max_connections    Int      @default(0) // 0 = no limit
+  max_channels       Int      @default(500)
+  allowed_regions    String[] @default(["ru", "eu"])
+  allowed_items      String[] @default([]) // empty = all items
+  auth_required      Boolean  @default(true)
+  updated_at         DateTime @updatedAt
+  updated_by         Int?
+
+  @@map("hot_auction_config")
+}

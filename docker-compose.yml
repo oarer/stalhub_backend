@@ -167,8 +167,10 @@ services:
       - "127.0.0.1:9090:9090"
     command:
       - "--storage.tsdb.retention.time=7d"
+      - "--config.file=/etc/prometheus/prometheus.yml"
     volumes:
-      - ./monitoring/prometheus.yml:/prometheus/prometheus.yml
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/hot-auction.yml:/etc/prometheus/hot-auction.yml:ro
 
   grafana:
     image: grafana/grafana:latest

@@ -1,4 +1,5 @@
 import { t } from 'elysia'
+import { resolveGameId } from '@/app/api/hot-auction/mapping'
 import type {
 	UnoAuctionLot,
 	UnoAuctionLotsResponse,
@@ -8,11 +9,18 @@ import { createElysia } from '@/utils/elysia'
 import { respond, unoService } from './service'
 
 const MAX_ITEM_IDS = 5
+const GAME_ID = /^\d{1,12}$/
 
 export const AUCTION_LOT_MIN_AGE_SECONDS = 300
 
 const unoAuctionQuery = t.Object({
-	item_id: t.Optional(t.Numeric({ minimum: 0 })),
+	item_id: t.Optional(
+		t.String({
+			minLength: 1,
+			maxLength: 64,
+			pattern: '^[A-Za-z0-9_-]+$',
+		})
+	),
 	item_ids: t.Optional(t.String({ maxLength: 2048 })),
 	limit: t.Optional(t.Numeric({ minimum: 1, maximum: 100 })),
 	offset: t.Optional(t.Numeric({ minimum: 0, maximum: 1_000_000 })),
@@ -108,7 +116,17 @@ export const unoAuctionRoutes = createElysia().get(
 	},
 	({ query, set }) =>
 		respond(set, async () => {
-			const { item_id: itemId, item_ids: itemIds } = query
+			const { item_id: rawItemId, item_ids: itemIds } = query
+			const region = query.region ?? 'ru'
+			const itemId =
+				rawItemId === undefined || GAME_ID.test(rawItemId)
+					? rawItemId
+					: ((await resolveGameId(rawItemId, region)) ?? undefined)
+
+			if (rawItemId !== undefined && itemId === undefined) {
+				set.status = 400
+				return { error: `Invalid item id: ${rawItemId}` }
+			}
 
 			if (
 				itemIds !== undefined &&

@@ -6,6 +6,7 @@ export const logger = logixlysia({
 		showStartupMessage: true,
 		startupMessageFormat: 'banner',
 		showContextTree: true,
+		logQueryParams: false,
 		contextDepth: 2,
 		slowThreshold: 500,
 		verySlowThreshold: 1000,

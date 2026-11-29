@@ -1,5 +1,6 @@
 import { feedCategoriesRoutes } from '@/app/api/feed-categories'
 import { feedSourcesRoutes } from '@/app/api/feed-sources'
+import { hotAuctionAdminRoutes } from '@/app/api/hot-auction'
 import { logAdminAction } from '@/lib/admin-audit'
 import { prisma } from '@/lib/prisma'
 import { createElysia } from '@/utils/elysia'
@@ -109,4 +110,5 @@ export const adminRoutes = createElysia()
 			.use(feedSourcesRoutes)
 			.use(feedCategoriesRoutes)
 			.use(unoAdminRoutes)
+			.use(hotAuctionAdminRoutes)
 	)
