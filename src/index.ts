@@ -238,7 +238,7 @@ export const app = createElysia()
 	.use(createWsRoutes(allowedOrigins))
 	.use(routes)
 
-	.listen({ port: env.PORT }, ({ hostname, port }) => {
+	.listen({ port: env.PORT, idleTimeout: 120 }, ({ hostname, port }) => {
 		const protocol = env.NODE_ENV === 'production' ? 'https' : 'http'
 		console.log(
 			`StalHub backend started on: ${protocol}://${hostname}:${port}`

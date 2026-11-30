@@ -56,3 +56,5 @@ test.*
 /image-service/node_modules
 /telegram-bot/node_modules
 /plans
+scripts/awards-parse-nominees.ts
+scripts/output
