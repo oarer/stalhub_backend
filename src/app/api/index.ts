@@ -12,6 +12,7 @@ import { authorsRoutes } from './authors'
 import { awardsRoutes } from './awards'
 import { balanceRoutes } from './balance'
 import { routeBarter } from './barter'
+import { buildSyncRoutes } from './build-sync'
 import { buildsRoutes } from './builds'
 import { clanRoutes } from './clan'
 import { clansPublicRoutes } from './clan/routes/public'
@@ -56,6 +57,7 @@ export const api = createElysia()
 	.use(achievementRoutes)
 	.use(awardsRoutes)
 	.use(buildsRoutes)
+	.use(buildSyncRoutes)
 	.use(feedRoutes)
 	.use(articlesRoutes)
 	.use(artsRoutes)

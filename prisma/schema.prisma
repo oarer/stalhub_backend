@@ -237,6 +237,7 @@ model User {
   achievements UserAchievement[]
 
   builds           Build[]
+  build_syncs      BuildSync[]
   articles         Article[]
   arts             Art[]
   tier_lists       TierList[]
@@ -501,6 +502,30 @@ model Build {
   updated_at DateTime @updatedAt
 
   @@map("builds")
+}
+
+// Private builds synced from the calculator; never exposed through public builds.
+model BuildSync {
+  user_id  Int
+  build_id String
+
+  revision Int @default(1)
+
+  name         String
+  data         Json
+  defaults     Json
+  api_build_id String?
+  tags         String[] @default([])
+
+  // Client-side millisecond timestamps, preserved verbatim for sync round-trips.
+  client_created_at BigInt
+  client_updated_at BigInt
+  synced_at         DateTime @default(now()) @updatedAt
+
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@id([user_id, build_id])
+  @@map("build_sync")
 }
 
 model Post {
