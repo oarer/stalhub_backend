@@ -56,7 +56,7 @@ class RoleService {
 			where: { id: role_id },
 			data: {
 				permissions: {
-					connect: permission_ids.map((id) => ({ id })),
+					set: permission_ids.map((id) => ({ id })),
 				},
 			},
 		})
