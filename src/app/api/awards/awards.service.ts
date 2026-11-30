@@ -182,7 +182,6 @@ function publicCategory(
 
 async function latestCampaign() {
 	return prisma.awardCampaign.findFirst({
-		where: { status: { not: 'DRAFT' } },
 		orderBy: [{ year: 'desc' }, { created_at: 'desc' }],
 		select: campaignSelect,
 	})
@@ -276,11 +275,11 @@ export async function getCategory(
 	hasExbo?: boolean
 ) {
 	const campaign = await prisma.awardCampaign.findFirst({
-		where: { year, status: { not: 'DRAFT' } },
+		where: { year },
 		orderBy: { created_at: 'desc' },
 		select: campaignSelect,
 	})
-	if (!campaign || campaign.status === 'DRAFT') throw err(404, 'not_found')
+	if (!campaign) throw err(404, 'not_found')
 	const category = campaign.categories.find((item) => item.slug === slug)
 	if (!category) throw err(404, 'not_found')
 	const [votes, playerVotes] = await Promise.all([
