@@ -1,3 +1,4 @@
+import { ArtType } from 'generated/prisma/client'
 import { prisma } from '@/lib/prisma'
 import { permissions, person, transaction } from './data'
 import { ensure, money } from './policy'
@@ -22,6 +23,7 @@ async function withPortfolio<
 		where: {
 			author_id: profile.user_id,
 			external_id: { in: profile.portfolio_ids },
+			type: { not: ArtType.NSFW },
 		},
 		select: {
 			external_id: true,

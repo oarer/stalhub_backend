@@ -5,6 +5,7 @@ import {
 	type BannerType,
 	type CardBackground,
 	type Prisma,
+	ArtType,
 	StarTargetType,
 	type UserLayout,
 } from 'generated/prisma/client'
@@ -711,7 +712,7 @@ class UsersService {
 				target_type: StarTargetType.ART,
 				fetch: (ids) =>
 					prisma.art.findMany({
-						where: { id: { in: ids } },
+						where: { id: { in: ids }, type: { not: ArtType.NSFW } },
 						include: { author: { select: authorSelect } },
 					}) as never,
 				map: (item) => ({

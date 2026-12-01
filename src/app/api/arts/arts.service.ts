@@ -121,9 +121,16 @@ class ArtsService {
 			sort?: string
 		}
 	) {
+		if (opts?.type === ArtType.NSFW) {
+			return { data: [], total_count: 0, page: page + 1, take }
+		}
+
 		const where: Prisma.ArtWhereInput = {}
 		if (opts?.author_id) where.author_id = opts.author_id
-		if (opts?.type) where.type = opts.type
+		where.type =
+			opts?.type === ArtType.DEFAULT
+				? ArtType.DEFAULT
+				: { not: ArtType.NSFW }
 		if (opts?.tags?.length) {
 			where.OR = opts.tags.map((tag) => ({
 				tags: { contains: tag },
@@ -179,9 +186,12 @@ class ArtsService {
 	async getById(id: string, user_id?: number, identity: ViewIdentity = {}) {
 		const num = Number(id)
 		const art = await prisma.art.findFirst({
-			where: isNaN(num)
-				? { external_id: id }
-				: { OR: [{ external_id: id }, { id: num }] },
+			where: {
+				...(isNaN(num)
+					? { external_id: id }
+					: { OR: [{ external_id: id }, { id: num }] }),
+				type: { not: ArtType.NSFW },
+			},
 			include: {
 				author: {
 					select: {

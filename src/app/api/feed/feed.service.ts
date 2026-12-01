@@ -1,4 +1,4 @@
-import { StarTargetType } from 'generated/prisma/client'
+import { ArtType, StarTargetType } from 'generated/prisma/client'
 import { resolveArtAuthor } from '@/app/api/arts/art-author'
 import { decompress } from '@/app/api/builds/builds.service'
 import { postProjection } from '@/app/api/posts/posts.service'
@@ -97,9 +97,10 @@ class FeedService {
 				: Promise.resolve([]),
 			wants('art')
 				? prisma.art.findMany({
-						where: dateWhere
-							? { created_at: dateWhere }
-							: undefined,
+						where: {
+							type: { not: ArtType.NSFW },
+							...(dateWhere && { created_at: dateWhere }),
+						},
 						include: { author: artAuthorInclude },
 					})
 				: Promise.resolve([]),

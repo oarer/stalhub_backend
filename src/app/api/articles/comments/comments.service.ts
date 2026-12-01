@@ -1,3 +1,4 @@
+import { ArtType } from 'generated/prisma/client'
 import { prisma } from '@/lib/prisma'
 import { AUTHOR_WITH_BADGES_SELECT } from '@/utils/user-select'
 
@@ -16,9 +17,12 @@ class CommentsService {
 	private async resolveArtId(id: number | string) {
 		const num = Number(id)
 		const art = await prisma.art.findFirst({
-			where: isNaN(num)
-				? { external_id: String(id) }
-				: { OR: [{ external_id: String(id) }, { id: num }] },
+			where: {
+				...(isNaN(num)
+					? { external_id: String(id) }
+					: { OR: [{ external_id: String(id) }, { id: num }] }),
+				type: { not: ArtType.NSFW },
+			},
 			select: { id: true },
 		})
 		return art?.id ?? null

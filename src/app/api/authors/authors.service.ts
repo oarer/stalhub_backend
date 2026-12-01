@@ -1,4 +1,4 @@
-import { ArticleStatus } from 'generated/prisma/client'
+import { ArtType, ArticleStatus } from 'generated/prisma/client'
 import { prisma } from '@/lib/prisma'
 import { AUTHOR_WITH_BADGES_SELECT } from '@/utils/user-select'
 
@@ -50,6 +50,7 @@ export class AuthorsService {
 					where: {
 						author_id: { not: null },
 						created_at: { gte: weekAgo },
+						type: { not: ArtType.NSFW },
 					},
 					_sum: { views: true },
 				}),
@@ -155,6 +156,7 @@ export class AuthorsService {
 			prisma.art.findMany({
 				where: {
 					created_at: { gte: since },
+					type: { not: ArtType.NSFW },
 					...(authorId !== undefined && { author_id: authorId }),
 				},
 				orderBy: [{ views: 'desc' }, { created_at: 'desc' }],
