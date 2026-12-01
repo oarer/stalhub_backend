@@ -9,7 +9,11 @@ import {
 } from './player-lookup.service'
 import { normalizePlayerName, topPlayerNominees } from './player-top'
 import { normalizeSocialLinks } from './social-links'
-import { findWeapon, searchWeapons } from './weapon-catalog.service'
+import {
+	findWeapon,
+	getWeaponColorMap,
+	searchWeapons,
+} from './weapon-catalog.service'
 
 export type Locale = 'ru' | 'en' | 'es' | 'fr' | 'ko'
 export type AwardError = {
@@ -97,7 +101,12 @@ type Campaign = Prisma.AwardCampaignGetPayload<{
 type Nominee = Campaign['categories'][number]['nominees'][number]
 type Category = Campaign['categories'][number]
 
-function publicNominee(row: Nominee, kind: string, locale: Locale) {
+function publicNominee(
+	row: Nominee,
+	kind: string,
+	locale: Locale,
+	weaponColors?: Map<string, string>
+) {
 	const result: Record<string, unknown> = {
 		id: row.id,
 		name: row.name,
@@ -115,7 +124,12 @@ function publicNominee(row: Nominee, kind: string, locale: Locale) {
 			player_region: row.player_region,
 			player_alliance: row.player_alliance,
 		})
-	if (kind === 'weapon') result.weapon_id = row.weapon_id
+	if (kind === 'weapon') {
+		result.weapon_id = row.weapon_id
+		result.color = row.weapon_id
+			? (weaponColors?.get(row.weapon_id) ?? null)
+			: null
+	}
 	if (kind === 'clan')
 		Object.assign(result, {
 			clan_id: row.clan_id,
@@ -132,10 +146,11 @@ function publicCategory(
 	kind: string,
 	locale: Locale,
 	myVoteId: string | null,
-	votes: Map<string, number>
+	votes: Map<string, number>,
+	weaponColors?: Map<string, string>
 ) {
 	const nominees = category.nominees.map((row) =>
-		publicNominee(row, kind, locale)
+		publicNominee(row, kind, locale, weaponColors)
 	)
 	if (kind === 'player') {
 		const ranked = category.nominees.map((row) => ({
@@ -237,9 +252,15 @@ export async function getAwards(
 	const playerCategoryIds = campaign.categories
 		.filter((category) => category.kind === 'PLAYER')
 		.map((category) => category.id)
-	const [votes, playerVotes] = await Promise.all([
+	const hasWeapon = campaign.categories.some(
+		(category) => category.kind === 'WEAPON'
+	)
+	const [votes, playerVotes, weaponColors] = await Promise.all([
 		voteIds(campaign.categories.map((c) => c.id), userId),
 		activeVoteCounts(playerCategoryIds),
+		hasWeapon
+			? getWeaponColorMap()
+			: Promise.resolve(new Map<string, string>()),
 	])
 	const status = displayStatus(campaign.status, campaign.ends_at)
 	return {
@@ -261,7 +282,8 @@ export async function getAwards(
 				kindMap[category.kind],
 				locale,
 				votes.get(category.id) ?? null,
-				playerVotes
+				playerVotes,
+				weaponColors
 			)
 		),
 	}
@@ -282,11 +304,14 @@ export async function getCategory(
 	if (!campaign) throw err(404, 'not_found')
 	const category = campaign.categories.find((item) => item.slug === slug)
 	if (!category) throw err(404, 'not_found')
-	const [votes, playerVotes] = await Promise.all([
+	const [votes, playerVotes, weaponColors] = await Promise.all([
 		voteIds([category.id], userId),
 		category.kind === 'PLAYER'
 			? activeVoteCounts([category.id])
 			: Promise.resolve(new Map<string, number>()),
+		category.kind === 'WEAPON'
+			? getWeaponColorMap()
+			: Promise.resolve(new Map<string, string>()),
 	])
 	const reason = blockReason(campaign.status, hasExbo, campaign.ends_at)
 	return {
@@ -303,7 +328,8 @@ export async function getCategory(
 				kindMap[category.kind],
 				locale,
 				votes.get(category.id) ?? null,
-				playerVotes
+				playerVotes,
+				weaponColors
 			),
 		],
 	}
@@ -372,6 +398,14 @@ export async function getResults(locale: Locale) {
 			})
 		: []
 	const factionByClan = new Map(clans.map((clan) => [clan.id, clan.alliance]))
+	const hasWeapon = snapshotCategories.some(
+		(category) =>
+			typeof category.kind === 'string' &&
+			category.kind.toLowerCase() === 'weapon'
+	)
+	const weaponColors = hasWeapon
+		? await getWeaponColorMap()
+		: new Map<string, string>()
 	return {
 		year: campaign.year,
 		title: campaign.title,
@@ -408,6 +442,10 @@ export async function getResults(locale: Locale) {
 				player_region: n.player_region,
 				player_alliance: n.player_alliance,
 				weapon_id: n.weapon_id,
+				color:
+					typeof n.weapon_id === 'string'
+						? (weaponColors.get(n.weapon_id) ?? null)
+						: null,
 				clan_faction:
 					(typeof n.clan_faction === 'string'
 						? n.clan_faction
@@ -877,7 +915,7 @@ export async function suggestNominee(
 					: undefined,
 				social_links: socialLinks as unknown as Prisma.InputJsonValue,
 				nominated_by: userId,
-				status: 'PENDING',
+				status: isWeapon ? 'APPROVED' : 'PENDING',
 				position: categoryTotal,
 			},
 			select: { id: true, status: true, created_at: true },

@@ -17,6 +17,7 @@ type RawWeapon = {
 	category?: string
 	uno?: boolean
 	name?: Translation
+	color?: string
 }
 
 export type WeaponEntry = {
@@ -24,6 +25,7 @@ export type WeaponEntry = {
 	name: string
 	category: string
 	icon_url: string
+	color: string | null
 }
 
 let cache: { loaded_at: number; items: WeaponEntry[] } | null = null
@@ -44,6 +46,7 @@ function mapWeapon(weapon: RawWeapon): WeaponEntry | null {
 		name: weaponName(weapon),
 		category: weapon.category,
 		icon_url: `${ICONS_BASE}/${weapon.category}/${weapon.id}.png`,
+		color: weapon.color ?? null,
 	}
 }
 
@@ -97,4 +100,17 @@ export async function searchWeapons(query: string, limit = 20) {
 export async function findWeapon(id: string): Promise<WeaponEntry | null> {
 	const items = await getWeapons()
 	return items.find((item) => item.id === id) ?? null
+}
+
+export async function getWeaponColorMap(): Promise<Map<string, string>> {
+	try {
+		const items = await getWeapons()
+		return new Map(
+			items.flatMap((item) =>
+				item.color ? [[item.id, item.color]] : []
+			)
+		)
+	} catch {
+		return new Map()
+	}
 }

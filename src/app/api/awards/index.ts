@@ -1,5 +1,5 @@
 import { t } from 'elysia'
-import { requireAuth, requireRole } from '@/utils/auth.guard'
+import { requireAuth } from '@/utils/auth.guard'
 import { resolveAwardsUserId } from '@/utils/awards-identity'
 import { createElysia } from '@/utils/elysia'
 import { jwtPlugin } from '@/utils/jwt.plugin'
@@ -119,7 +119,7 @@ export const awardsRoutes = createElysia().group('/awards', (app) =>
 		.get(
 			'',
 			{
-				beforeHandle: [requireAuth, requireRole('awards')],
+				beforeHandle: [requireAuth],
 				query: t.Object({ locale }),
 			},
 			({ query, cookie, jwt, set }) =>
@@ -138,7 +138,7 @@ export const awardsRoutes = createElysia().group('/awards', (app) =>
 		.get(
 			'/results',
 			{
-				beforeHandle: [requireAuth, requireRole('awards')],
+				beforeHandle: [requireAuth],
 				query: t.Object({ locale }),
 			},
 			({ query, set }) =>
@@ -149,7 +149,7 @@ export const awardsRoutes = createElysia().group('/awards', (app) =>
 		.get(
 			'/players/search',
 			{
-				beforeHandle: [requireAuth, requireRole('awards')],
+				beforeHandle: [requireAuth],
 				query: playerSearchQuery,
 			},
 			({ query, set }) =>
@@ -160,7 +160,7 @@ export const awardsRoutes = createElysia().group('/awards', (app) =>
 		.get(
 			'/players/top',
 			{
-				beforeHandle: [requireAuth, requireRole('awards')],
+				beforeHandle: [requireAuth],
 				query: playerTopQuery,
 			},
 			({ query, set }) =>
@@ -174,7 +174,7 @@ export const awardsRoutes = createElysia().group('/awards', (app) =>
 		.get(
 			'/weapons/search',
 			{
-				beforeHandle: [requireAuth, requireRole('awards')],
+				beforeHandle: [requireAuth],
 				query: weaponSearchQuery,
 			},
 			({ query, set }) =>
@@ -188,7 +188,7 @@ export const awardsRoutes = createElysia().group('/awards', (app) =>
 		.get(
 			'/:year/:slug',
 			{
-				beforeHandle: [requireAuth, requireRole('awards')],
+				beforeHandle: [requireAuth],
 				params: t.Object({ year: t.Numeric(), slug: t.String() }),
 				query: t.Object({ locale }),
 			},
@@ -209,7 +209,7 @@ export const awardsRoutes = createElysia().group('/awards', (app) =>
 		)
 		.post(
 			'/vote',
-			{ beforeHandle: [requireAuth, requireRole('awards')], body },
+			{ beforeHandle: [requireAuth], body },
 			({ body: input, cookie, jwt, set }) =>
 				respond(set, async () => {
 					const user_id = await resolveAwardsUserId({
@@ -234,7 +234,7 @@ export const awardsRoutes = createElysia().group('/awards', (app) =>
 		)
 		.post(
 			'/votes/player',
-			{ beforeHandle: [requireAuth, requireRole('awards')], body: playerVoteBody },
+			{ beforeHandle: [requireAuth], body: playerVoteBody },
 			({ body: input, cookie, jwt, set }) =>
 				respond(set, async () => {
 					const user_id = await resolveAwardsUserId({ cookie, jwt })
@@ -257,7 +257,7 @@ export const awardsRoutes = createElysia().group('/awards', (app) =>
 		)
 		.post(
 			'/nominate',
-			{ beforeHandle: [requireAuth, requireRole('awards')], body: nominationBody },
+			{ beforeHandle: [requireAuth], body: nominationBody },
 			({ body: input, cookie, jwt, set }) =>
 				respond(set, async () => {
 					const user_id = await resolveAwardsUserId({
@@ -286,7 +286,7 @@ export const awardsRoutes = createElysia().group('/awards', (app) =>
 		)
 		.post(
 			'/suggest',
-			{ beforeHandle: [requireAuth, requireRole('awards')], body: suggestionBody },
+			{ beforeHandle: [requireAuth], body: suggestionBody },
 			({ body: input, cookie, jwt, set }) =>
 				respond(set, async () => {
 					const user_id = await resolveAwardsUserId({
