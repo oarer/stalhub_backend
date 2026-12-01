@@ -119,7 +119,6 @@ export const awardsRoutes = createElysia().group('/awards', (app) =>
 		.get(
 			'',
 			{
-				beforeHandle: [requireAuth],
 				query: t.Object({ locale }),
 			},
 			({ query, cookie, jwt, set }) =>
@@ -138,7 +137,6 @@ export const awardsRoutes = createElysia().group('/awards', (app) =>
 		.get(
 			'/results',
 			{
-				beforeHandle: [requireAuth],
 				query: t.Object({ locale }),
 			},
 			({ query, set }) =>
@@ -188,7 +186,6 @@ export const awardsRoutes = createElysia().group('/awards', (app) =>
 		.get(
 			'/:year/:slug',
 			{
-				beforeHandle: [requireAuth],
 				params: t.Object({ year: t.Numeric(), slug: t.String() }),
 				query: t.Object({ locale }),
 			},
