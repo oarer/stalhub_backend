@@ -448,7 +448,7 @@ export async function createNominee(
 		c.kind === 'WEAPON'
 	)
 		throw { status: 422, code: 'clan_nominees_readonly' }
-	const m = missing(input.description_i18n, c.kind === 'NOMINEES')
+	const m = missing(input.description_i18n, false)
 	if (m.length) throw { status: 422, code: 'missing_locales', locales: m }
 	if (
 		input.avatar_url !== undefined &&
@@ -776,10 +776,6 @@ export async function patchNominee(
 		select: { id: true, avatar_url: true },
 	})
 	if (!existing) throw { status: 404, code: 'not_found' }
-	if (category.kind === 'NOMINEES' && input.description_i18n !== undefined) {
-		const m = missing(input.description_i18n, true)
-		if (m.length) throw { status: 422, code: 'missing_locales', locales: m }
-	}
 	if (
 		category.kind === 'UPDATES' &&
 		input.patch_url &&

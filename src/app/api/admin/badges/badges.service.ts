@@ -1,4 +1,18 @@
 import { prisma } from '@/lib/prisma'
+import { deleteUpload, putUpload } from '@/lib/uploads'
+import { compressImageBuffer } from '@/utils/image-compress'
+import { validateImageUpload } from '@/utils/upload-validation'
+
+const BADGE_IMAGE_PREFIX = '/uploads/badges/'
+
+function isSafeBadgeUpload(value: string | undefined | null): value is string {
+	return (
+		typeof value === 'string' &&
+		value.startsWith(BADGE_IMAGE_PREFIX) &&
+		!value.includes('..') &&
+		!/[\0\r\n]/.test(value)
+	)
+}
 
 class BadgesService {
 	async list() {
@@ -70,7 +84,7 @@ class BadgesService {
 				return { error: 'Badge with this name already exists' }
 		}
 
-		return prisma.userBadges.update({
+		const updated = await prisma.userBadges.update({
 			where: { id: badgeId },
 			data: {
 				...(data.name !== undefined ? { name: data.name } : {}),
@@ -79,6 +93,17 @@ class BadgesService {
 				...(data.color !== undefined ? { color: data.color } : {}),
 			},
 		})
+
+		if (
+			data.image !== undefined &&
+			existing.image &&
+			existing.image !== data.image &&
+			isSafeBadgeUpload(existing.image)
+		) {
+			await deleteUpload(existing.image)
+		}
+
+		return updated
 	}
 
 	async remove(badgeId: number) {
@@ -92,7 +117,38 @@ class BadgesService {
 			where: { id: badgeId },
 		})
 
+		if (isSafeBadgeUpload(existing.image)) {
+			await deleteUpload(existing.image)
+		}
+
 		return true
+	}
+
+	async uploadImage(buffer: Buffer, previousUrl?: string) {
+		if (previousUrl !== undefined && !isSafeBadgeUpload(previousUrl))
+			return { error: 'invalid_previous_url' }
+
+		let mime: string
+		let ext: string
+		try {
+			const validated = validateImageUpload(buffer)
+			mime = validated.mime
+			ext = validated.ext
+		} catch {
+			return { error: 'invalid_image' }
+		}
+
+		const data = await compressImageBuffer(buffer, mime)
+		const path = `${BADGE_IMAGE_PREFIX}${crypto.randomUUID()}${ext}`
+		try {
+			await putUpload(path, data, mime)
+		} catch {
+			return { error: 'image_storage_error' }
+		}
+
+		if (previousUrl) await deleteUpload(previousUrl)
+
+		return { url: path }
 	}
 
 	async assignToUser(user_id: number, badgeId: number) {

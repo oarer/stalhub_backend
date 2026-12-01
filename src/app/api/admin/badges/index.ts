@@ -35,6 +35,31 @@ export const badgesRoutes = createElysia().group('/badges', (app) =>
 		)
 
 		.post(
+			'/image',
+			{
+				beforeHandle: [requireAuth, requireAdmin],
+				body: t.Object({
+					file: t.File({ maxSize: '10m' }),
+					previous_url: t.Optional(t.String()),
+				}),
+				detail: { tags: ['Admin'] },
+			},
+			async ({ body, set }) => {
+				const file = Buffer.from(await body.file.arrayBuffer())
+				const result = await badgesService.uploadImage(
+					file,
+					body.previous_url
+				)
+				if ('error' in result) {
+					set.status =
+						result.error === 'image_storage_error' ? 500 : 422
+					return result
+				}
+				return result
+			}
+		)
+
+		.post(
 			'',
 			{
 				beforeHandle: [requireAuth, requireAdmin],
