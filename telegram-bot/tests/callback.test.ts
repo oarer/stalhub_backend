@@ -90,4 +90,24 @@ describe('callback author authorization through GramIO', () => {
 			expect(detail).not.toHaveBeenCalled()
 		})
 	}
+
+	test('home button restores the player profile card', async () => {
+		const { click, edit } = setup()
+		await click(`home:${authorId}:${hash}:RU`, authorId)
+		expect(edit).toHaveBeenCalledTimes(1)
+		const params = edit.mock.calls[0][0] as EditMessageTextParams & {
+			text: string
+			reply_markup: {
+				keyboard: Array<Array<{ callback_data?: string }>>
+			}
+		}
+		expect(params.inline_message_id).toBe('inline-message-id')
+		expect(params.text).toContain('Nick (RU)')
+		expect(params.text).toContain('Регион: RU')
+		expect(
+			params.reply_markup.keyboard
+				.flat()
+				.some((button) => button.callback_data === `home:${authorId}:${hash}:RU`)
+		).toBe(true)
+	})
 })

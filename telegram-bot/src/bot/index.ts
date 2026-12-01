@@ -12,11 +12,17 @@ import type { KeyedDebouncer } from '../services/debounce'
 import type { ItemDetailCache } from '../services/detail'
 import {
 	helpText,
+	homeCallback,
 	messageArticle,
 	profileCardText,
 	profileStatsKeyboard,
 } from '../format/format'
-import { buildInlineResults, emptyHint, type InlineLookup } from './inline'
+import {
+	buildInlineResults,
+	emptyHint,
+	type InlineLookup,
+	loadingHint,
+} from './inline'
 import type { ItemLookup } from '../services/items'
 import { parseInlineQuery, type Region } from '../services/query'
 import type { RateLimiter } from '../services/rate-limit'
@@ -66,10 +72,10 @@ export type BotDependencies = {
 	session: SessionStore<PlayerProfile>
 }
 
-const STATS_CALLBACK = /^st:(\d+):([0-9a-f]+):([a-z]+)$/
+const STATS_CALLBACK = /^st:(\d+):([0-9a-f]+):([a-z]+)(?::([A-Z]+))?$/
 const ITEM_CALLBACK = /^i:(\d+):(.+):(.+)$/
 const ITEM_UPGRADE_CALLBACK = /^itemu:(\d+):(.+):([^:]+):(\d+)$/
-const HOME_CALLBACK = /^home:(\d+)$/
+const HOME_CALLBACK = /^home:(\d+)(?::([0-9a-f]+):([A-Z]+))?$/
 const STATS_TTL_HINT =
 	'Поиск устарел. Выполните его заново: @StalhubBot ник [регион].'
 const AUTH_HINT = 'Только автор поиска может нажимать эти кнопки.'
@@ -91,11 +97,20 @@ export function createBot({
 	searchDebouncer,
 	session,
 }: BotDependencies): Bot {
-	function statsKeyboard(hash: string, userId: number): InlineKeyboard {
+	function statsKeyboard(
+		hash: string,
+		userId: number,
+		region?: string
+	): InlineKeyboard {
 		const keyboard = new InlineKeyboard()
 		const rows = [
-			...profileStatsKeyboard(hash, userId),
-			[{ text: 'Главная', callback_data: `home:${userId}` }],
+			...profileStatsKeyboard(hash, userId, region),
+			[
+				{
+					text: 'Главная',
+					callback_data: homeCallback(userId, hash, region),
+				},
+			],
 		]
 		rows.forEach((row, rowIndex) => {
 			for (const button of row) {
@@ -122,6 +137,28 @@ export function createBot({
 				): Promise<unknown>
 			}
 		}
+	}
+
+	async function editMessage(
+		ctx: ItemCallbackContext,
+		payload: EditMessageTextParams
+	): Promise<boolean> {
+		if (ctx.inlineMessageId) {
+			await ctx.bot.api.editMessageText({
+				inline_message_id: ctx.inlineMessageId,
+				...payload,
+			})
+			return true
+		}
+		if (ctx.message) {
+			await ctx.bot.api.editMessageText({
+				chat_id: ctx.message.chatId,
+				message_id: ctx.message.id,
+				...payload,
+			})
+			return true
+		}
+		return false
 	}
 
 	async function updateItemMessage(
@@ -223,7 +260,7 @@ export function createBot({
 				const card = profileCardText(profile, region)
 				await ctx.send(card.text, {
 					entities: card.entities,
-					reply_markup: statsKeyboard(hash, ctx.from.id),
+					reply_markup: statsKeyboard(hash, ctx.from.id, region),
 				})
 			})
 		)
@@ -243,21 +280,40 @@ export function createBot({
 		.callbackQuery(HOME_CALLBACK, (ctx) =>
 			processUpdate(ctx.updateId ?? 0, async () => {
 				// RegExp matches contain the full callback data at index 0.
-				const [, userId] = ctx.queryData
+				const [, userId, hash, region] = ctx.queryData
 				if (!authorized(ctx, userId as string)) {
 					await ctx.answer({ text: AUTH_HINT, show_alert: true })
 					return
 				}
 				const uid = Number(userId)
 				await ctx.answer()
-				if (!ctx.inlineMessageId) return
+				if (hash && region) {
+					const profile = session.get(hash)
+					if (profile) {
+						const card = profileCardText(profile, region as Region)
+						const edited = await editMessage(ctx, {
+							text: card.text,
+							entities: card.entities,
+							reply_markup: statsKeyboard(
+								hash,
+								uid,
+								region as string
+							),
+						})
+						if (edited) return
+					}
+				}
 				const hint = emptyHint()
-				await ctx.bot.api.editMessageText({
-					inline_message_id: ctx.inlineMessageId,
+				await editMessage(ctx, {
 					text: hint.input_message_content.message_text,
 					reply_markup: {
 						inline_keyboard: [
-							[{ text: 'Главная', callback_data: `home:${uid}` }],
+							[
+								{
+									text: 'Главная',
+									callback_data: homeCallback(uid),
+								},
+							],
 						],
 					},
 				})
@@ -297,7 +353,7 @@ export function createBot({
 		)
 		.callbackQuery(STATS_CALLBACK, (ctx) =>
 			processUpdate(ctx.updateId ?? 0, async () => {
-				const [, userId, hash, kind] = ctx.queryData
+				const [, userId, hash, kind, region] = ctx.queryData
 				if (!authorized(ctx, userId as string)) {
 					await ctx.answer({ text: AUTH_HINT, show_alert: true })
 					return
@@ -329,7 +385,11 @@ export function createBot({
 							inline_message_id: ctx.inlineMessageId,
 							text: card.text,
 							entities: card.entities,
-							reply_markup: statsKeyboard(hash as string, uid),
+							reply_markup: statsKeyboard(
+								hash as string,
+								uid,
+								region as string | undefined
+							),
 						})
 						return
 					}
@@ -343,7 +403,11 @@ export function createBot({
 						message_id: message.id,
 						text: card.text,
 						entities: card.entities,
-						reply_markup: statsKeyboard(hash as string, uid),
+						reply_markup: statsKeyboard(
+							hash as string,
+							uid,
+							region as string | undefined
+						),
 					})
 				} catch (error) {
 					console.error(
@@ -371,6 +435,15 @@ export function createBot({
 						{ cache_time: 0, is_personal: true }
 					)
 					return
+				}
+
+				if (ctx.query.trim()) {
+					await ctx
+						.answer([loadingHint()], {
+							cache_time: 0,
+							is_personal: true,
+						})
+						.catch(() => undefined)
 				}
 
 				await searchDebouncer.schedule(

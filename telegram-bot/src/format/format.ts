@@ -159,9 +159,20 @@ export function profileCardText(
 	return limitFormattable(cardText(profile, region))
 }
 
+export function homeCallback(
+	userId: number,
+	hash?: string,
+	region?: string
+): string {
+	return hash && region
+		? `home:${userId}:${hash}:${region}`
+		: `home:${userId}`
+}
+
 export function profileStatsKeyboard(
 	hash: string,
-	userId: number
+	userId: number,
+	region?: string
 ): InlineKeyboardButton[][] {
 	const labels: Record<StatCategoryKey, string> = {
 		combat: 'Боёвка',
@@ -173,7 +184,7 @@ export function profileStatsKeyboard(
 	}
 	const button = (key: StatCategoryKey): InlineKeyboardButton => ({
 		text: labels[key],
-		callback_data: `st:${userId}:${hash}:${key}`,
+		callback_data: `st:${userId}:${hash}:${key}${region ? `:${region}` : ''}`,
 	})
 	return [
 		[button('combat'), button('survival'), button('exploration')],
@@ -181,7 +192,7 @@ export function profileStatsKeyboard(
 		[
 			{
 				text: 'История кланов',
-				callback_data: `st:${userId}:${hash}:history`,
+				callback_data: `st:${userId}:${hash}:history${region ? `:${region}` : ''}`,
 			},
 		],
 	]
@@ -195,6 +206,7 @@ export function profileArticle(
 ): InlineArticle {
 	const card = profileCardText(profile, region)
 	const username = display(profile.username)
+	const hash = profileSessionKey(region, profile.username)
 	return {
 		type: 'article',
 		id: resultId(id),
@@ -212,11 +224,13 @@ export function profileArticle(
 						url: profileUrl(region, profile.username),
 					},
 				],
-				...profileStatsKeyboard(
-					profileSessionKey(region, profile.username),
-					userId
-				),
-				[{ text: 'Главная', callback_data: `home:${userId}` }],
+				...profileStatsKeyboard(hash, userId, region),
+				[
+					{
+						text: 'Главная',
+						callback_data: homeCallback(userId, hash, region),
+					},
+				],
 			],
 		},
 	}
