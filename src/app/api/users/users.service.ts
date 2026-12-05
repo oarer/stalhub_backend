@@ -11,6 +11,7 @@ import {
 } from 'generated/prisma/client'
 import { decompress } from '@/app/api/builds/builds.service'
 import { clanService, normalizeSchedule } from '@/app/api/clan/services/clan'
+import { postProjection } from '@/app/api/posts/posts.service'
 import { prisma } from '@/lib/prisma'
 import { deleteUpload, putUpload } from '@/lib/uploads'
 import { validateAudioUpload } from '@/utils/audio-validation'
@@ -871,6 +872,15 @@ class UsersService {
 						created_at: true,
 					},
 				},
+				posts: {
+					where: {
+						repost_of_id: null,
+						source: 'USER',
+					},
+					orderBy: { created_at: 'desc' },
+					take: 10,
+					select: { id: true },
+				},
 				clan_profiles: {
 					where: { is_active: true },
 					include: { clan: true },
@@ -947,7 +957,17 @@ class UsersService {
 				tags: b.tags ? b.tags.split(',').filter(Boolean) : [],
 				is_starred: starredBuildSet.has(b.id),
 			})),
-			articles: user.articles ?? [],
+			articles: (user.articles ?? []).map((a) => ({
+				...a,
+				tags: a.tags ? a.tags.split(',').filter(Boolean) : [],
+			})),
+			posts: (
+				await Promise.all(
+					(user.posts ?? []).map((p) =>
+						postProjection(p.id, viewerId)
+					)
+				)
+			).filter((p) => p !== null),
 			clan:
 				user.clan_profiles?.[0]?.clan?.is_public === true
 					? publicClanPayload(user.clan_profiles[0].clan)

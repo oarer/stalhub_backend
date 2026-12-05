@@ -199,7 +199,12 @@ export const moderationService = {
 			)
 			.slice(0, 50)
 
-		return { data, total_count: data.length }
+		return {
+			data,
+			total_count: data.length,
+			page: 1,
+			take: Math.max(data.length, 1),
+		}
 	},
 
 	async comments({ take = 24, page = 0 }: { take?: number; page?: number }) {
