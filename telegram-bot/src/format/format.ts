@@ -169,6 +169,17 @@ export function homeCallback(
 		: `home:${userId}`
 }
 
+export function itemHomeCallback(
+	userId: number,
+	category: string,
+	id: string
+): string {
+	const callback = `hi:${userId}:${category}:${id}`
+	return new TextEncoder().encode(callback).byteLength <= 64
+		? callback
+		: `home:${userId}`
+}
+
 export function profileStatsKeyboard(
 	hash: string,
 	userId: number,

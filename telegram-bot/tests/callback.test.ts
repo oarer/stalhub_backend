@@ -14,6 +14,7 @@ const callbacks = [
 	{ data: `home:${authorId}` },
 	{ data: `st:${authorId}:${hash}:combat` },
 	{ data: `i:${authorId}:weapon:qyvk`, level: 0 },
+	{ data: `hi:${authorId}:weapon:qyvk`, level: 0 },
 	{ data: `itemu:${authorId}:weapon:qyvk:10`, level: 10 },
 ]
 
@@ -108,6 +109,28 @@ describe('callback author authorization through GramIO', () => {
 			params.reply_markup.keyboard
 				.flat()
 				.some((button) => button.callback_data === `home:${authorId}:${hash}:RU`)
+		).toBe(true)
+	})
+
+	test('home button on an item resets it to the base item card', async () => {
+		const { click, edit, detail } = setup()
+		await click(`hi:${authorId}:weapon:qyvk`, authorId)
+		expect(detail).toHaveBeenCalledWith('weapon', 'qyvk', 0)
+		expect(edit).toHaveBeenCalledTimes(1)
+		const params = edit.mock.calls[0][0] as EditMessageTextParams & {
+			text: string
+			reply_markup: {
+				inline_keyboard: Array<Array<{ callback_data?: string }>>
+			}
+		}
+		expect(params.inline_message_id).toBe('inline-message-id')
+		expect(
+			params.reply_markup.inline_keyboard
+				.flat()
+				.some(
+					(button) =>
+						button.callback_data === `hi:${authorId}:weapon:qyvk`
+				)
 		).toBe(true)
 	})
 })

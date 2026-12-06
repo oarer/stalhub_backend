@@ -13,6 +13,7 @@ import type { ItemDetailCache } from '../services/detail'
 import {
 	helpText,
 	homeCallback,
+	itemHomeCallback,
 	messageArticle,
 	profileCardText,
 	profileStatsKeyboard,
@@ -75,6 +76,7 @@ const STATS_CALLBACK = /^st:(\d+):([0-9a-f]+):([a-z]+)(?::([A-Z]+))?$/
 const ITEM_CALLBACK = /^i:(\d+):(.+):(.+)$/
 const ITEM_UPGRADE_CALLBACK = /^itemu:(\d+):(.+):([^:]+):(\d+)$/
 const HOME_CALLBACK = /^home:(\d+)(?::([0-9a-f]+):([A-Z]+))?$/
+const HOME_ITEM_CALLBACK = /^hi:(\d+):(.+):([^:]+)$/
 const STATS_TTL_HINT =
 	'Поиск устарел. Выполните его заново: @StalhubBot ник [регион].'
 const AUTH_HINT = 'Только автор поиска может нажимать эти кнопки.'
@@ -187,7 +189,16 @@ export function createBot({
 					inline_keyboard: [
 						...(levels.length > 1 ? [levels] : []),
 						[{ text: 'Открыть на StalHub', url: payload.pageUrl }],
-						[{ text: 'Главная', callback_data: `home:${userId}` }],
+						[
+							{
+								text: 'Главная',
+								callback_data: itemHomeCallback(
+									userId,
+									category,
+									id
+								),
+							},
+						],
 					],
 				},
 			}
@@ -316,6 +327,22 @@ export function createBot({
 						],
 					},
 				})
+			})
+		)
+		.callbackQuery(HOME_ITEM_CALLBACK, (ctx) =>
+			processUpdate(ctx.updateId ?? 0, async () => {
+				const [, userId, category, id] = ctx.queryData
+				if (!authorized(ctx, userId as string)) {
+					await ctx.answer({ text: AUTH_HINT, show_alert: true })
+					return
+				}
+				await updateItemMessage(
+					category as string,
+					id as string,
+					0,
+					Number(userId),
+					ctx
+				)
 			})
 		)
 		.callbackQuery(ITEM_UPGRADE_CALLBACK, (ctx) =>
