@@ -67,10 +67,15 @@ class PlayerService {
 		await this.loadBlacklist()
 	}
 
-	async get({ region, character }: PlayerParams): Promise<PlayerResponse> {
+	async get(
+		{ region, character }: PlayerParams,
+		options: { writeSideEffects?: boolean } = {}
+	): Promise<PlayerResponse> {
+		const writeSideEffects = options.writeSideEffects !== false
+
 		const cached = await cache.getPlayer(region, character)
 		if (cached) {
-			await this.recordClanHistory(cached, region)
+			if (writeSideEffects) await this.recordClanHistory(cached, region)
 			return cached
 		}
 
@@ -91,24 +96,29 @@ class PlayerService {
 			throw err
 		}
 
-		const note = await prisma.playerNote.findUnique({
-			where: { uuid: data.uuid },
-		})
+		let note: { role: string | null; description: string | null } | null =
+			null
 
-		await this.recordClanHistory(data, region)
-		await this.incrementPopularPlayer(
-			data.uuid,
-			data.username,
-			data.alliance,
-			region
-		)
-		this.addRecentPlayer(
-			data.uuid,
-			data.username,
-			data.alliance,
-			region,
-			(note?.role as PlayerRole) ?? null
-		)
+		if (writeSideEffects) {
+			note = await prisma.playerNote.findUnique({
+				where: { uuid: data.uuid },
+			})
+
+			await this.recordClanHistory(data, region)
+			await this.incrementPopularPlayer(
+				data.uuid,
+				data.username,
+				data.alliance,
+				region
+			)
+			this.addRecentPlayer(
+				data.uuid,
+				data.username,
+				data.alliance,
+				region,
+				(note?.role as PlayerRole) ?? null
+			)
+		}
 
 		const result: PlayerResponse = {
 			...data,

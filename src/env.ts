@@ -51,6 +51,7 @@ const envVariables = z.object({
 						| 'test')
 		),
 	EXBO_TOKEN: z.string().default(''),
+	PLAYER_SCRAPE_TOKEN: z.string().default(''),
 	SC_GATEWAY_DIRECT_FALLBACK: z
 		.string()
 		.default('true')

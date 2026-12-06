@@ -1,5 +1,6 @@
 import { t } from 'elysia'
 import { getUnoPlayerProfile } from '@/app/api/uno/profile'
+import { env } from '@/env'
 import { Regions } from '@/types/api.type'
 import { PlayerRole } from '@/types/player.type'
 import { requireAdmin, requireAuth } from '@/utils/auth.guard'
@@ -9,6 +10,11 @@ import { deferStartup } from '@/utils/startup'
 import { playerService } from './player.service'
 
 const UNO_ENRICH_TIMEOUT_MS = 5_000
+
+function isScrapeRequest(headers: Record<string, string | undefined>): boolean {
+	const token = headers['x-scrape-token'] ?? ''
+	return Boolean(env.PLAYER_SCRAPE_TOKEN) && token === env.PLAYER_SCRAPE_TOKEN
+}
 
 export const playersRoute = createElysia()
 	.onStart(() => {
@@ -173,11 +179,17 @@ export const playersRoute = createElysia()
 						tags: ['Player'],
 					},
 				},
-				async ({ params }) => {
-					const profile = await playerService.get({
-						region: params.region,
-						character: params.character,
-					})
+				async ({ params, headers }) => {
+					const scrape = isScrapeRequest(
+						headers as Record<string, string | undefined>
+					)
+					const profile = await playerService.get(
+						{
+							region: params.region,
+							character: params.character,
+						},
+						{ writeSideEffects: !scrape }
+					)
 					const clan_history = await playerService.getClanHistory({
 						player_name: profile.username,
 					})
