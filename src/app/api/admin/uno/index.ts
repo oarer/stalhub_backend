@@ -1,24 +1,31 @@
 import { t } from 'elysia'
 import { fromStore, requireAdmin, requireAuth } from '@/utils/auth.guard'
-import { isValidIp } from '@/utils/auto-ban/uno'
 import { createElysia } from '@/utils/elysia'
 import { jwtPlugin } from '@/utils/jwt.plugin'
 import {
-	banUnoIp,
+	getUnoMaintenance,
+	setUnoMaintenance,
+} from '@/app/api/uno/maintenance'
+import {
+	banUnoUser,
 	listUnoBans,
-	listUnoIpStats,
-	unbanUnoIp,
+	listUnoUserStats,
+	unbanUnoUser,
 } from './uno.service'
 
 const DEFAULT_TAKE = 50
 const MAX_TAKE = 100
-const DEFAULT_BAN_REASON = 'Ручная блокировка IP'
+const DEFAULT_BAN_REASON = 'Ручная блокировка аккаунта'
+
+const userIdParams = t.Object({
+	user_id: t.Numeric({ minimum: 1 }),
+})
 
 export const unoAdminRoutes = createElysia().group('/uno', (app) =>
 	app
 		.use(jwtPlugin)
 		.get(
-			'/ip-stats',
+			'/accounts',
 			{
 				beforeHandle: [requireAuth, requireAdmin],
 				query: t.Object({
@@ -26,11 +33,11 @@ export const unoAdminRoutes = createElysia().group('/uno', (app) =>
 				}),
 				detail: {
 					tags: ['Admin'],
-					summary: 'Per-IP request frequency to UNO API (24h)',
+					summary: 'Per-account request frequency to UNO API (24h)',
 				},
 			},
 			async ({ query }) =>
-				listUnoIpStats(
+				listUnoUserStats(
 					Math.min(Math.max(query.take ?? DEFAULT_TAKE, 1), MAX_TAKE)
 				)
 		)
@@ -38,7 +45,10 @@ export const unoAdminRoutes = createElysia().group('/uno', (app) =>
 			'/bans',
 			{
 				beforeHandle: [requireAuth, requireAdmin],
-				detail: { tags: ['Admin'], summary: 'List manual UNO IP bans' },
+				detail: {
+					tags: ['Admin'],
+					summary: 'List manual UNO account bans',
+				},
 			},
 			async () => listUnoBans()
 		)
@@ -47,43 +57,64 @@ export const unoAdminRoutes = createElysia().group('/uno', (app) =>
 			{
 				beforeHandle: [requireAuth, requireAdmin],
 				body: t.Object({
-					ip: t.String({ maxLength: 45 }),
+					user_id: t.Numeric({ minimum: 1 }),
 					reason: t.Optional(t.String({ maxLength: 200 })),
 				}),
 				detail: {
 					tags: ['Admin'],
-					summary: 'Manually ban IP from UNO API',
+					summary: 'Manually ban account from UNO API',
 				},
 			},
-			async ({ body, store, set }) => {
-				if (!isValidIp(body.ip)) {
-					set.status = 422
-					return { error: 'Invalid IP address' }
-				}
-				return banUnoIp(
-					body.ip,
+			async ({ body, store }) =>
+				banUnoUser(
+					body.user_id,
 					body.reason?.trim() || DEFAULT_BAN_REASON,
 					String(fromStore(store).user_id)
 				)
-			}
 		)
 		.delete(
-			'/bans/:ip',
+			'/bans/:user_id',
 			{
 				beforeHandle: [requireAuth, requireAdmin],
-				params: t.Object({ ip: t.String({ maxLength: 45 }) }),
+				params: userIdParams,
 				detail: {
 					tags: ['Admin'],
-					summary: 'Remove manual UNO IP ban',
+					summary: 'Remove manual UNO account ban',
 				},
 			},
-			async ({ params, set }) => {
-				if (!isValidIp(params.ip)) {
-					set.status = 422
-					return { error: 'Invalid IP address' }
-				}
-				await unbanUnoIp(params.ip)
+			async ({ params }) => {
+				await unbanUnoUser(params.user_id)
 				return { ok: true }
 			}
+		)
+		.get(
+			'/maintenance',
+			{
+				beforeHandle: [requireAuth, requireAdmin],
+				detail: {
+					tags: ['Admin'],
+					summary: 'Read UNO maintenance mode state',
+				},
+			},
+			async () => getUnoMaintenance(true)
+		)
+		.put(
+			'/maintenance',
+			{
+				beforeHandle: [requireAuth, requireAdmin],
+				body: t.Object({
+					enabled: t.Boolean(),
+					message: t.Optional(t.String({ maxLength: 500 })),
+				}),
+				detail: {
+					tags: ['Admin'],
+					summary: 'Enable or disable UNO maintenance mode',
+				},
+			},
+			async ({ body, store }) =>
+				setUnoMaintenance(
+					{ enabled: body.enabled, message: body.message },
+					fromStore(store).user_id
+				)
 		)
 )

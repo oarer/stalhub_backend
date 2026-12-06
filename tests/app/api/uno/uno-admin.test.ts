@@ -1,10 +1,13 @@
 import { describe, expect, test } from 'bun:test'
 import {
-	sortIpStats,
-	type UnoIpStatItem,
+	sortUserStats,
+	type UnoUserStatItem,
 } from '@/app/api/admin/uno/uno.service'
 import { isTrustedProxyIp, normalizeIp } from '@/utils/auto-ban'
-import { isValidIp } from '@/utils/auto-ban/uno'
+import {
+	shouldRecordUnoAbuse,
+	shouldBlockForViolations,
+} from '@/utils/auto-ban/uno'
 
 describe('normalizeIp', () => {
 	test('strips the IPv4-mapped prefix from a valid mapped address', () => {
@@ -21,38 +24,6 @@ describe('normalizeIp', () => {
 		expect(normalizeIp('::ffff:not-an-ip')).toBe('::ffff:not-an-ip')
 		expect(normalizeIp('::ffff:1.2.3.256')).toBe('::ffff:1.2.3.256')
 		expect(normalizeIp('::ffff:1.2.3')).toBe('::ffff:1.2.3')
-	})
-})
-
-describe('isValidIp', () => {
-	test('accepts IPv4 quads', () => {
-		expect(isValidIp('1.2.3.4')).toBe(true)
-		expect(isValidIp('0.0.0.0')).toBe(true)
-		expect(isValidIp('255.255.255.255')).toBe(true)
-	})
-
-	test('rejects invalid IPv4', () => {
-		expect(isValidIp('1.2.3.256')).toBe(false)
-		expect(isValidIp('01.2.3.4')).toBe(false)
-		expect(isValidIp('1.2.3')).toBe(false)
-		expect(isValidIp('1.2.3.4.5')).toBe(false)
-		expect(isValidIp('a.b.c.d')).toBe(false)
-	})
-
-	test('accepts IPv6 forms', () => {
-		expect(isValidIp('::1')).toBe(true)
-		expect(isValidIp('::')).toBe(true)
-		expect(isValidIp('2001:db8::1')).toBe(true)
-		expect(isValidIp('fe80::a1b2:c3d4')).toBe(true)
-		expect(isValidIp('::ffff:1.2.3.4')).toBe(true)
-	})
-
-	test('rejects invalid IPv6 and junk', () => {
-		expect(isValidIp('gggg::1')).toBe(false)
-		expect(isValidIp('1.2.3.4:')).toBe(false)
-		expect(isValidIp('example.com')).toBe(false)
-		expect(isValidIp('')).toBe(false)
-		expect(isValidIp(`${'a'.repeat(45)}:1`)).toBe(false)
 	})
 })
 
@@ -86,70 +57,105 @@ describe('isTrustedProxyIp', () => {
 	})
 })
 
-describe('sortIpStats', () => {
+describe('shouldBlockForViolations', () => {
+	test('blocks only above threshold', () => {
+		expect(shouldBlockForViolations(0, 20)).toBe(false)
+		expect(shouldBlockForViolations(20, 20)).toBe(false)
+		expect(shouldBlockForViolations(21, 20)).toBe(true)
+	})
+
+	test('is disabled when threshold is 0', () => {
+		expect(shouldBlockForViolations(999, 0)).toBe(false)
+		expect(shouldBlockForViolations(999, -1)).toBe(false)
+	})
+})
+
+describe('shouldRecordUnoAbuse', () => {
+	test('ignores auth, ban, rate-limit and maintenance responses', () => {
+		expect(shouldRecordUnoAbuse(401)).toBe(false)
+		expect(shouldRecordUnoAbuse(403)).toBe(false)
+		expect(shouldRecordUnoAbuse(429)).toBe(false)
+		expect(shouldRecordUnoAbuse(503)).toBe(false)
+	})
+
+	test('records other client and server errors', () => {
+		expect(shouldRecordUnoAbuse(400)).toBe(true)
+		expect(shouldRecordUnoAbuse(422)).toBe(true)
+		expect(shouldRecordUnoAbuse(500)).toBe(true)
+	})
+
+	test('ignores successful statuses', () => {
+		expect(shouldRecordUnoAbuse(200)).toBe(false)
+	})
+})
+
+describe('sortUserStats', () => {
 	test('sorts by hits descending', () => {
-		const items: UnoIpStatItem[] = [
+		const items: UnoUserStatItem[] = [
 			{
-				ip: '1.1.1.1',
+				user_id: 1,
+				username: 'a',
 				hits: 5,
 				auto_blocked: false,
 				manual_banned: false,
 			},
 			{
-				ip: '2.2.2.2',
+				user_id: 2,
+				username: 'b',
 				hits: 90,
 				auto_blocked: true,
 				manual_banned: false,
 			},
 			{
-				ip: '3.3.3.3',
+				user_id: 3,
+				username: null,
 				hits: 0,
 				auto_blocked: false,
 				manual_banned: true,
 			},
 		]
-		const sorted = sortIpStats(items)
-		expect(sorted.map((item) => item.ip)).toEqual([
-			'2.2.2.2',
-			'1.1.1.1',
-			'3.3.3.3',
-		])
+		const sorted = sortUserStats(items)
+		expect(sorted.map((item) => item.user_id)).toEqual([2, 1, 3])
 	})
 
 	test('does not mutate the input array', () => {
-		const items: UnoIpStatItem[] = [
+		const items: UnoUserStatItem[] = [
 			{
-				ip: '1.1.1.1',
+				user_id: 1,
+				username: 'a',
 				hits: 5,
 				auto_blocked: false,
 				manual_banned: false,
 			},
 			{
-				ip: '2.2.2.2',
+				user_id: 2,
+				username: 'b',
 				hits: 90,
 				auto_blocked: false,
 				manual_banned: false,
 			},
 		]
-		sortIpStats(items)
-		expect(items[0].ip).toBe('1.1.1.1')
+		sortUserStats(items)
+		expect(items[0].user_id).toBe(1)
 	})
 
 	test('keeps manual bans with zero hits in the list', () => {
-		const items: UnoIpStatItem[] = [
+		const items: UnoUserStatItem[] = [
 			{
-				ip: '3.3.3.3',
+				user_id: 3,
+				username: null,
 				hits: 0,
 				auto_blocked: false,
 				manual_banned: true,
 			},
 			{
-				ip: '4.4.4.4',
+				user_id: 4,
+				username: null,
 				hits: 0,
 				auto_blocked: false,
 				manual_banned: false,
 			},
 		]
-		expect(sortIpStats(items)).toHaveLength(2)
+		expect(sortUserStats(items)).toHaveLength(2)
 	})
 })

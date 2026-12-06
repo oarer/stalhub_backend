@@ -271,7 +271,7 @@ export const ipBlocksTotal = new Counter({
 
 export const unoManualBansTotal = new Counter({
 	name: 'uno_manual_bans_total',
-	help: 'Total manual UNO IP ban/unban actions by admins',
+	help: 'Total manual UNO account ban/unban actions by admins',
 	labelNames: ['action'],
 	registers: [register],
 })

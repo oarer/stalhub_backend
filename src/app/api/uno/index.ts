@@ -1,7 +1,9 @@
 import { t } from 'elysia'
 import { createElysia } from '@/utils/elysia'
+import { jwtPlugin } from '@/utils/jwt.plugin'
 import { unoAuctionRoutes } from './auction'
 import { compactGridEvent } from './grids'
+import { requireUnoAccess } from './guard'
 import { UNO_DATE_OR_DATETIME_PATTERN } from './query-schema'
 import { getSeasonTiers } from './season-tiers'
 import { respond, unoService } from './service'
@@ -73,9 +75,10 @@ const gridParams = t.Object({ grid_id: t.String({ format: 'uuid' }) })
 
 const clanParams = t.Object({ clan_id: t.String({ format: 'uuid' }) })
 
-export const unoRoutes = createElysia().group('/uno', (app) =>
-	app
-		.use(unoAuctionRoutes)
+export const unoRoutes = createElysia()
+	.use(jwtPlugin)
+	.group('/uno', (app) =>
+		app.onBeforeHandle(requireUnoAccess).use(unoAuctionRoutes)
 
 		/*
 		.get(

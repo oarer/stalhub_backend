@@ -16,9 +16,8 @@ import {
 } from '@/app/api/uno/request-policy'
 import { clientIp, enforceRateLimit, shouldSkipRps } from '@/utils/auto-ban'
 import {
-	isUnoManuallyBanned,
 	recordUnoAbuse,
-	recordUnoHit,
+	shouldRecordUnoAbuse,
 	unoErrorStatus,
 } from '@/utils/auto-ban/uno'
 import { createElysia } from '@/utils/elysia'
@@ -28,8 +27,13 @@ import { crons } from './crons'
 import { env, TRUST_PROXY_IPS } from './env'
 import { createWsRoutes } from './ws'
 
-function recordUnoError(ip: string, route: string, status: number): void {
-	recordUnoAbuse(ip, { route, status }).catch((err) => {
+function recordUnoError(
+	user_id: number,
+	route: string,
+	status: number
+): void {
+	if (!shouldRecordUnoAbuse(status)) return
+	recordUnoAbuse(user_id, { route, status }).catch((err) => {
 		console.error('[AutoBan] recordUnoAbuse failed:', err)
 	})
 }
@@ -168,24 +172,12 @@ export const app = createElysia()
 		const remoteIp = server?.requestIP?.(request)?.address ?? ''
 		const ip = clientIp(headers, remoteIp)
 
-		if (isUnoRequest) {
-			recordUnoHit(ip).catch((err) =>
-				console.error('[AutoBan] recordUnoHit failed:', err)
-			)
-			if (await isUnoManuallyBanned(ip)) {
-				set.status = 403
-				return { error: 'Forbidden (banned)' }
-			}
-		}
-
 		if (isUnoRequest && !isAllowedUnoRequest(request, allowedOrigins)) {
 			set.status = 403
-			recordUnoError(ip, pathname, 403)
 			return { error: 'Forbidden origin' }
 		}
 		if (isUnoRequest && request.url.length > UNO_MAX_URL_LENGTH) {
 			set.status = 414
-			recordUnoError(ip, pathname, 414)
 			return { error: 'UNO request URI too long' }
 		}
 
@@ -195,14 +187,14 @@ export const app = createElysia()
 		const blocked = await enforceRateLimit(
 			ip,
 			normalizeRoute(routePath),
-			isUnoRequest ? env.UNO_RPS_THRESHOLD : env.RPS_THRESHOLD
+			env.RPS_THRESHOLD
 		)
 		if (blocked) {
 			set.status = 429
 			return { error: 'Too many requests, try again later' }
 		}
 	})
-	.onAfterHandle(({ request, set, store, server }) => {
+	.onAfterHandle(({ request, set, store }) => {
 		const start = (store as Record<string, unknown>)._reqStart as
 			| number
 			| undefined
@@ -214,14 +206,15 @@ export const app = createElysia()
 			duration_seconds: start ? (Date.now() - start) / 1000 : 0,
 		})
 		const status = unoErrorStatus(set.status)
-		if (pathname.startsWith('/api/v1/uno/') && status >= 400) {
-			const headers = Object.fromEntries(request.headers)
-			const remoteIp = server?.requestIP?.(request)?.address ?? ''
-			const ip = clientIp(headers, remoteIp)
-			recordUnoError(ip, pathname, status)
+		const userId = (store as Record<string, unknown>).authUserId
+		if (
+			pathname.startsWith('/api/v1/uno/') &&
+			typeof userId === 'number'
+		) {
+			recordUnoError(userId, pathname, status)
 		}
 	})
-	.onError(({ request, set, server, error }) => {
+	.onError(({ request, set, store, error }) => {
 		const pathname = new URL(request.url).pathname
 		if (!pathname.startsWith('/api/v1/uno/')) return
 		const errorStatus =
@@ -229,10 +222,10 @@ export const app = createElysia()
 				? (error as { status: number }).status
 				: unoErrorStatus(set.status)
 		const status = errorStatus >= 400 ? errorStatus : 500
-		const headers = Object.fromEntries(request.headers)
-		const remoteIp = server?.requestIP?.(request)?.address ?? ''
-		const ip = clientIp(headers, remoteIp)
-		recordUnoError(ip, pathname, status)
+		const userId = (store as Record<string, unknown>).authUserId
+		if (typeof userId === 'number') {
+			recordUnoError(userId, pathname, status)
+		}
 	})
 
 	.use(createWsRoutes(allowedOrigins))
