@@ -32,6 +32,11 @@ class ArticlesService {
 		}
 		if (opts?.type) {
 			where.type = opts.type
+		} else {
+			// Блог-посты (STALHUB) — отдельная сущность со своим разделом
+			// /blog. В общем списке статей их никогда не отдаём; получить их
+			// можно только явным фильтром type=STALHUB.
+			where.type = { not: ArticleType.STALHUB }
 		}
 
 		const [rows, totalCount] = await Promise.all([
