@@ -25,13 +25,6 @@ export function emptyHint(): InlineArticle {
 	})
 }
 
-export function loadingHint(): InlineArticle {
-	return messageArticle('Идёт поиск…', 'loading', {
-		title: 'Поиск…',
-		description: 'Подождите, идёт поиск. Результаты появятся автоматически.',
-	})
-}
-
 function shortHash(value: string): string {
 	let hash = 2_166_136_261
 	for (const character of value) {

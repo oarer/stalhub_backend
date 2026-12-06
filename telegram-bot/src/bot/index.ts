@@ -21,7 +21,6 @@ import {
 	buildInlineResults,
 	emptyHint,
 	type InlineLookup,
-	loadingHint,
 } from './inline'
 import type { ItemLookup } from '../services/items'
 import { parseInlineQuery, type Region } from '../services/query'
@@ -435,15 +434,6 @@ export function createBot({
 						{ cache_time: 0, is_personal: true }
 					)
 					return
-				}
-
-				if (ctx.query.trim()) {
-					await ctx
-						.answer([loadingHint()], {
-							cache_time: 0,
-							is_personal: true,
-						})
-						.catch(() => undefined)
 				}
 
 				await searchDebouncer.schedule(
