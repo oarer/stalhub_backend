@@ -97,7 +97,7 @@ describe('Telegram formatting', () => {
 			['merc', 'Наёмник'],
 			['covenant', 'Завет'],
 			['freedom', 'Заря'],
-			['duty', 'Долг'],
+			['duty', 'Рубеж'],
 			['bandits', 'Бандит'],
 			['stalkers', 'Сталкер'],
 			[' COVENANT ', 'Завет'],
