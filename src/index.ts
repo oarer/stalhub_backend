@@ -99,7 +99,7 @@ export const app = createElysia()
 				status?: number | string
 				headers: Record<string, string | number | string[]>
 			}
-		})  {
+		}) => {
 			const decodedPath = decodeURIComponent(params['*'])
 
 			if (
