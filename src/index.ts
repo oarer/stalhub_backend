@@ -99,7 +99,7 @@ export const app = createElysia()
 				status?: number | string
 				headers: Record<string, string | number | string[]>
 			}
-		}) => {
+		})  {
 			const decodedPath = decodeURIComponent(params['*'])
 
 			if (
@@ -143,12 +143,10 @@ export const app = createElysia()
 					return 'Not found'
 				}
 
-				// Изображения и аудио (nosniff + sandbox) — загруженный
-				// HTML/JS не должен исполняться в origin API.
 				const mime = file.type || 'application/octet-stream'
-				if (!/^(image|audio)\//.test(mime)) {
-					set.status = 403
-					return 'Forbidden'
+				if (!/^(image|audio|video)\//.test(mime)) {
+				    set.status = 403
+				    return 'Forbidden'
 				}
 				set.headers['x-content-type-options'] = 'nosniff'
 				set.headers['content-security-policy'] =
