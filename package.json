@@ -26,7 +26,7 @@
 		"logixlysia": "^7.0.0-next.1",
 		"pg": "^8.23.1",
 		"prom-client": "^15.1.3",
-		"typebox": "1.3.37",
+		"typebox": "1.4.7",
 		"zod": "^4.6.7"
 	},
 	"devDependencies": {
