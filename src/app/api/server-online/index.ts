@@ -1,6 +1,7 @@
 import { t } from 'elysia'
 import { createElysia } from '@/utils/elysia'
 import { serverOnlineService } from './server-online.service'
+import { getStorms } from './storms'
 
 export const serverOnlineRoutes = createElysia().group(
 	'/server-online',
@@ -33,6 +34,19 @@ export const serverOnlineRoutes = createElysia().group(
 					detail: { tags: ['Server Online'] },
 				},
 				async ({ query }) => serverOnlineService.peaks(query.days ?? 30)
+			)
+			.get(
+				'/storms',
+				{
+					detail: { tags: ['Server Online'] },
+				},
+				async ({ status }) => {
+					try {
+						return await getStorms()
+					} catch {
+						return status(502, { error: 'Upstream unavailable' })
+					}
+				}
 			)
 			.get(
 				'/emissions',

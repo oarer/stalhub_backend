@@ -8,6 +8,7 @@ import { goldService } from '@/app/api/clan/services/gold'
 import { grenadesService } from '@/app/api/clan/services/grenades'
 import { personalService } from '@/app/api/personal/service'
 import { serverOnlineService } from '@/app/api/server-online/server-online.service'
+import { refreshStorms } from '@/app/api/server-online/storms'
 import { generateSystemTierLists } from '@/app/api/tier-lists/generator'
 import { updateAllRegions as updateUpgradePrices } from '@/app/api/upgrade-prices/upgrade-prices.service'
 import { withTracking } from '@/lib/cron-status'
@@ -367,6 +368,22 @@ export const crons = createElysia()
 				undefined,
 				async () => {
 					await serverOnlineService.snapshot()
+				}
+			),
+		})
+	)
+
+	// server storms cache
+	.use(
+		cron({
+			name: 'server-online-storms',
+			pattern: '*/5 * * * *',
+			run: withTracking(
+				'server-online-storms',
+				'*/5 * * * *',
+				undefined,
+				async () => {
+					await refreshStorms()
 				}
 			),
 		})
