@@ -2,6 +2,12 @@ import { t } from 'elysia'
 import { createElysia } from '@/utils/elysia'
 import { serverOnlineService } from './server-online.service'
 import { getStorms } from './storms'
+import {
+	NEWYEAR_DEFAULT_LIMIT,
+	NEWYEAR_MAX_LIMIT,
+	NEWYEAR_MAX_OFFSET,
+	getNewYearLeaderboard,
+} from './newyear'
 
 export const serverOnlineRoutes = createElysia().group(
 	'/server-online',
@@ -43,6 +49,40 @@ export const serverOnlineRoutes = createElysia().group(
 				async ({ status }) => {
 					try {
 						return await getStorms()
+					} catch {
+						return status(502, { error: 'Upstream unavailable' })
+					}
+				}
+			)
+			.get(
+				'/newyear',
+				{
+					query: t.Object({
+						region: t.Optional(
+							t.Union([t.Literal('ru'), t.Literal('eu')])
+						),
+						limit: t.Optional(
+							t.Numeric({
+								minimum: 1,
+								maximum: NEWYEAR_MAX_LIMIT,
+							})
+						),
+						offset: t.Optional(
+							t.Numeric({
+								minimum: 0,
+								maximum: NEWYEAR_MAX_OFFSET,
+							})
+						),
+					}),
+					detail: { tags: ['Server Online'] },
+				},
+				async ({ query, status }) => {
+					try {
+						return await getNewYearLeaderboard(
+							query.region === 'eu' ? 'EU' : 'RU',
+							query.limit ?? NEWYEAR_DEFAULT_LIMIT,
+							query.offset ?? 0
+						)
 					} catch {
 						return status(502, { error: 'Upstream unavailable' })
 					}

@@ -8,6 +8,7 @@ import { goldService } from '@/app/api/clan/services/gold'
 import { grenadesService } from '@/app/api/clan/services/grenades'
 import { personalService } from '@/app/api/personal/service'
 import { serverOnlineService } from '@/app/api/server-online/server-online.service'
+import { refreshNewYearLeaderboard } from '@/app/api/server-online/newyear'
 import { refreshStorms } from '@/app/api/server-online/storms'
 import { generateSystemTierLists } from '@/app/api/tier-lists/generator'
 import { updateAllRegions as updateUpgradePrices } from '@/app/api/upgrade-prices/upgrade-prices.service'
@@ -384,6 +385,22 @@ export const crons = createElysia()
 				undefined,
 				async () => {
 					await refreshStorms()
+				}
+			),
+		})
+	)
+
+	// new year leaderboard cache
+	.use(
+		cron({
+			name: 'server-online-newyear',
+			pattern: '*/5 * * * *',
+			run: withTracking(
+				'server-online-newyear',
+				'*/5 * * * *',
+				undefined,
+				async () => {
+					await refreshNewYearLeaderboard()
 				}
 			),
 		})
