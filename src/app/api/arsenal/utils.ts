@@ -17,7 +17,13 @@ const loadListingIcons = async (): Promise<Map<string, string>> => {
 		const map = new Map<string, string>()
 		for (const e of arr) {
 			const id = e.data?.split('/').pop()?.replace('.json', '')
-			if (id && e.icon) map.set(id, e.icon)
+			if (!id) continue
+			const icon =
+				e.icon ??
+				(e.data
+					? e.data.replace(/^\/items\//, '/icons/').replace(/\.json$/i, '.png')
+					: undefined)
+			if (icon) map.set(id, icon)
 		}
 		listingIconMap = map
 		return map
