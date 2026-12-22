@@ -66,6 +66,20 @@ export const getItemInfo = (
 	item_id: string
 ) => listing[item_id]
 
+const iconOf = (item: ListingItem): string => {
+	if (item.icon) return item.icon
+	if (item.data?.startsWith('/items/')) {
+		return item.data.replace(/^\/items\//, '/icons/').replace(/\.json$/i, '.png')
+	}
+	return ''
+}
+
+const categoryOf = (item: ListingItem): string => {
+	const icon = iconOf(item)
+	if (!icon) return ''
+	return icon.replace(/^\/icons/, '').replace(/\.png$/i, '')
+}
+
 export const transformOffer = (
 	offer: BarterOffer,
 	listing: Record<string, ListingItem>
@@ -81,9 +95,7 @@ export const transformOffer = (
 				item_id: req.item,
 				amount: req.amount,
 				lines: info.name,
-				category: info.icon
-					.replace(/^\/icons/, '')
-					.replace(/\.png$/, ''),
+				category: categoryOf(info),
 				color: info.color,
 			}
 		})
@@ -125,9 +137,7 @@ export const collectUsedIn = (
 
 			set.set(recipe.item, {
 				item_id: recipe.item,
-				category: info.icon
-					.replace(/^\/icons/, '')
-					.replace(/\.png$/, ''),
+				category: categoryOf(info),
 				lines: info.name,
 				color: info.color,
 			})
@@ -172,9 +182,7 @@ export const listCraftable = (
 				item_id,
 				settlement_required_level: level,
 				lines: info.name,
-				category: info.icon
-					.replace(/^\/icons/, '')
-					.replace(/\.png$/, ''),
+				category: categoryOf(info),
 				color: info.color,
 			}
 		})

@@ -1,747 +1,663 @@
 [
-	{
-		"name": {
-			"ru": "Дорогие сигареты",
-			"en": "Expensive Cigarettes",
-			"es": "Cigarrillos caros",
-			"fr": "Cigarettes chères",
-			"ko": "고급 담배"
-		},
-		"drop": true,
-		"reputation": 5,
-		"id": "4kodo",
-		"weight": 0.3,
-		"limit": 200
-	},
-	{
-		"name": {
-			"ru": "Запчасти для ПДА",
-			"en": "PDA Spare Parts",
-			"es": "Piezas de recambio de PDA",
-			"fr": "Pièces de rechange pour PDA",
-			"ko": "PDA 예비 부품"
-		},
-		"drop": true,
-		"reputation": 18,
-		"weight": 0.7,
-		"limit": 55,
-		"id": "z3wgm"
-	},
-	{
-		"name": {
-			"ru": "Огромный артефактный фрагмент",
-			"en": "Huge Artifact Fragment",
-			"es": "Fragmento de artefacto enorme",
-			"fr": "Énorme fragment d'artefact",
-			"ko": "거대 아티팩트 조각"
-		},
-		"drop": true,
-		"reputation": 2,
-		"weight": 0.5,
-		"limit": 500,
-		"id": "w39k3"
-	},
-	{
-		"name": {
-			"ru": "Обычный артефактный фрагмент",
-			"en": "Common Artifact Fragment",
-			"es": "Fragmento de artefacto común",
-			"fr": "Fragment d'artefact commun",
-			"ko": "일반 아티팩트 조각"
-		},
-		"drop": true,
-		"reputation": 2,
-		"weight": 0.3,
-		"limit": 500,
-		"id": "55ymq"
-	},
-	{
-		"name": {
-			"ru": "Остатки приборов «Шепота»",
-			"en": "Remains of Murmur Devices",
-			"es": "Restos de dispositivos de Susurro",
-			"fr": "Restes d'appareils du Murmure",
-			"ko": "속삭임 장치의 잔해"
-		},
-		"drop": true,
-		"reputation": 95,
-		"weight": 2.5,
-		"limit": 10,
-		"id": "55olq"
-	},
-	{
-		"name": {
-			"ru": "Фильтр",
-			"en": "Filter",
-			"es": "Filtro",
-			"fr": "Filtre",
-			"ko": "정화통"
-		},
-		"drop": true,
-		"reputation": 12,
-		"weight": 0.5,
-		"limit": 85,
-		"id": "y4g93"
-	},
-	{
-		"name": {
-			"ru": "Драгоценности",
-			"en": "Jewelry",
-			"es": "Joyería",
-			"fr": "Bijoux",
-			"ko": "보석"
-		},
-		"drop": true,
-		"reputation": 65,
-		"id": "olpl5",
-		"weight": 0.2,
-		"limit": 15
-	},
-	{
-		"name": {
-			"ru": "Малый артефактный фрагмент",
-			"en": "Small Artifact Fragment",
-			"es": "Fragmento de artefacto pequeño",
-			"fr": "Petit fragment d'artefact",
-			"ko": "작은 아티팩트 조각"
-		},
-		"drop": true,
-		"reputation": 1,
-		"weight": 0.2,
-		"limit": 1000,
-		"id": "z3k1m"
-	},
-	{
-		"name": {
-			"ru": "Рука сильного шныря",
-			"en": "Strong Skitter’s Hand",
-			"es": "Mano de merodeador fuerte",
-			"fr": "Main de Pilleur Fort",
-			"ko": "강력한 스키터 손"
-		},
-		"drop": true,
-		"reputation": 9,
-		"weight": 0.5,
-		"limit": 110,
-		"id": "wjlzz"
-	},
-	{
-		"name": {
-			"ru": "Протоартефакт",
-			"en": "Protoartifact",
-			"es": "Protoartefacto",
-			"fr": "Proto-artéfact",
-			"ko": "원시아티팩트"
-		},
-		"drop": true,
-		"reputation": 4,
-		"weight": 0,
-		"limit": 250,
-		"id": "dm6l2"
-	},
-	{
-		"name": {
-			"ru": "Большой ящик с продовольствием",
-			"en": "Big Crate of Rations",
-			"es": "Caja de raciones grande",
-			"fr": "Grande caisse de rations",
-			"ko": "대형 보급 식량 상자"
-		},
-		"drop": true,
-		"reputation": 9,
-		"id": "nkw42",
-		"weight": 6,
-		"limit": 110
-	},
-	{
-		"name": {
-			"ru": "Черная селезенка",
-			"en": "Black Spleen",
-			"es": "Bazo negro",
-			"fr": "Rate noire",
-			"ko": "시커먼 비장"
-		},
-		"drop": true,
-		"reputation": 150,
-		"weight": 1.6,
-		"limit": 8,
-		"id": "l0ryo"
-	},
-	{
-		"name": {
-			"ru": "Сердце Лимб",
-			"en": "Heart of Limbo",
-			"es": "Corazón de limbo",
-			"fr": "Cœur de Limbes",
-			"ko": "림보의 심장"
-		},
-		"drop": true,
-		"reputation": 1000,
-		"weight": 3,
-		"limit": 1,
-		"id": "rjvwy"
-	},
-	{
-		"name": {
-			"ru": "Лоскут светящейся кожи",
-			"en": "Graft of Glowing Skin",
-			"es": "Injerto de piel brillante",
-			"fr": "Greffe de peau brillante",
-			"ko": "빛나는 살가죽"
-		},
-		"drop": true,
-		"reputation": 15,
-		"weight": 0.4,
-		"limit": 70,
-		"id": "krpnp"
-	},
-	{
-		"name": {
-			"ru": "Глаз сильного бурелома",
-			"en": "Strong Behemoth’s Eye",
-			"es": "Ojo de mastodonte fuerte",
-			"fr": "Œil de Béhémoth Fort",
-			"ko": "강력한 베히모스 눈"
-		},
-		"drop": true,
-		"reputation": 15,
-		"weight": 1,
-		"limit": 70,
-		"id": "knpzj"
-	},
-	{
-		"name": {
-			"ru": "Медная катушка",
-			"en": "Copper Coil",
-			"es": "Bobina de cobre",
-			"fr": "Bobine en cuivre",
-			"ko": "구리 코일"
-		},
-		"drop": true,
-		"reputation": 10,
-		"weight": 0.3,
-		"limit": 100,
-		"id": "9d3gy"
-	},
-	{
-		"name": {
-			"ru": "Кость мутанта",
-			"en": "Mutant’s Bone",
-			"es": "Hueso de mutante",
-			"fr": "Os de mutant",
-			"ko": "돌연변이의 뼈"
-		},
-		"drop": true,
-		"reputation": 6,
-		"weight": 2,
-		"limit": 170,
-		"id": "007oy"
-	},
-	{
-		"name": {
-			"ru": "Медицинские инструменты",
-			"en": "Medical Instruments",
-			"es": "Instrumentos médicos",
-			"fr": "Instruments médicaux",
-			"ko": "의료 기구"
-		},
-		"drop": true,
-		"reputation": 20,
-		"weight": 0.3,
-		"limit": 50,
-		"id": "y4n40"
-	},
-	{
-		"name": {
-			"ru": "Комплект заводских инструментов",
-			"en": "Factory Tool Set",
-			"es": "Conjunto de herramientas de fábrica",
-			"fr": "Outils d'usine",
-			"ko": "공장 도구 세트"
-		},
-		"drop": true,
-		"reputation": 11,
-		"weight": 0.4,
-		"limit": 90,
-		"id": "gn1nn"
-	},
-	{
-		"name": {
-			"ru": "Блок данных «Лямбда»",
-			"en": "Lambda Data Block",
-			"es": "Bloque de datos lambda",
-			"fr": "Bloc de données Lambda",
-			"ko": "람다 데이터 블록"
-		},
-		"drop": false,
-		"reputation": 150,
-		"weight": 0.2,
-		"limit": 8,
-		"id": "y4y33"
-	},
-	{
-		"name": {
-			"ru": "Прототипы «Шепота»",
-			"en": "Murmur Prototypes",
-			"es": "Prototipos de Susurro",
-			"fr": "Prototypes du Murmure",
-			"ko": "속삭임 프로토타입"
-		},
-		"drop": true,
-		"reputation": 55,
-		"id": "vn3n7",
-		"weight": 0.3,
-		"limit": 20
-	},
-	{
-		"name": {
-			"ru": "Ящик с деталями",
-			"en": "Crate of Parts",
-			"es": "Caja de piezas",
-			"fr": "Caisse de pièces détachées",
-			"ko": "부품 상자"
-		},
-		"drop": true,
-		"reputation": 6,
-		"currentPrice": 2000,
-		"weight": 3,
-		"limit": 170
-	},
-	{
-		"name": {
-			"ru": "Крупный артефактный фрагмент",
-			"en": "Large Artifact Fragment",
-			"es": "Fragmento de artefacto grande",
-			"fr": "Grand fragment d'artefact",
-			"ko": "대형 아티팩트 조각"
-		},
-		"drop": true,
-		"reputation": 3,
-		"weight": 0.4,
-		"limit": 335,
-		"id": "y4gr3"
-	},
-	{
-		"name": {
-			"ru": "Соленоид",
-			"en": "Solenoid",
-			"es": "Solenoide",
-			"fr": "Solénoïde",
-			"ko": "솔레노이드"
-		},
-		"drop": true,
-		"reputation": 2,
-		"weight": 0.4,
-		"limit": 500,
-		"id": "gnk55"
-	},
-	{
-		"name": {
-			"ru": "Расцветший Горьколистник",
-			"en": "Flowering Bitterleaf",
-			"es": "Hoja amarga en flor",
-			"fr": "Vernonie fleurie",
-			"ko": "꽃 핀 고엽초"
-		},
-		"drop": false,
-		"reputation": 85,
-		"weight": 0.05,
-		"limit": 10,
-		"id": "z3ogm"
-	},
-	{
-		"name": {
-			"ru": "Темный Лимб",
-			"en": "Dark Limbo",
-			"es": "Limbo oscuro",
-			"fr": "Limbes Sombres",
-			"ko": "암흑 림보"
-		},
-		"drop": false,
-		"reputation": 90,
-		"weight": 0.2,
-		"limit": 10,
-		"id": "gnpr5"
-	},
-	{
-		"name": {
-			"ru": "Компоненты редких сплавов",
-			"en": "Rare Alloy Components",
-			"es": "Componentes de aleación raros",
-			"fr": "Composants en alliage rare",
-			"ko": "희귀 합금 부품"
-		},
-		"drop": true,
-		"reputation": 35,
-		"weight": 0.4,
-		"limit": 30,
-		"id": "j0q0l"
-	},
-	{
-		"name": {
-			"ru": "Концентрированная лимбоплазма",
-			"en": "Concentrated Limboplasma",
-			"es": "Limboplasma concentrado",
-			"fr": "Limboplasma concentré",
-			"ko": "농축된 림보플라즈마"
-		},
-		"drop": false,
-		"reputation": 800,
-		"weight": 0.3,
-		"limit": 1,
-		"id": "4k3qo"
-	},
-	{
-		"name": {
-			"ru": "Хроносфера",
-			"en": "Chronosphere",
-			"es": "Cronosfera",
-			"fr": "Chronosphère",
-			"ko": "크로노스피어"
-		},
-		"drop": false,
-		"reputation": 175,
-		"weight": 0.25,
-		"limit": 5,
-		"id": "1rl61"
-	},
-	{
-		"name": {
-			"ru": "Ноутбук",
-			"en": "Laptop",
-			"es": "Portátil",
-			"fr": "Ordinateur portable",
-			"ko": "노트북"
-		},
-		"drop": true,
-		"reputation": 12,
-		"weight": 10,
-		"limit": 85,
-		"id": "771lj"
-	},
-	{
-		"name": {
-			"ru": "Системы наведения",
-			"en": "Targeting Systems",
-			"es": "Sistemas de guiado",
-			"fr": "Systèmes de visée",
-			"ko": "조준 시스템"
-		},
-		"drop": true,
-		"reputation": 35,
-		"id": "q0q04",
-		"weight": 0.4,
-		"limit": 30
-	},
-	{
-		"name": {
-			"ru": "Блок данных «Бета»",
-			"en": "Beta Data Block",
-			"es": "Bloque de datos beta",
-			"fr": "Bloc de données Bêta",
-			"ko": "베타 데이터 블록"
-		},
-		"drop": false,
-		"reputation": 45,
-		"weight": 0.2,
-		"limit": 25,
-		"id": "dr61j"
-	},
-	{
-		"name": {
-			"ru": "Портативный квантовый генератор",
-			"en": "Portable Quantum Generator",
-			"es": "Generador cuántico portátil",
-			"fr": "Générateur quantique portable",
-			"ko": "휴대용 양자 발전기"
-		},
-		"drop": false,
-		"reputation": 50,
-		"weight": 3,
-		"limit": 20,
-		"id": "gn975"
-	},
-	{
-		"name": {
-			"ru": "Цветущий рыжий папоротник",
-			"en": "Flowering Red Fern",
-			"es": "Helecho rojo en flor",
-			"fr": "Fougère rouge fleurie",
-			"ko": "꽃 핀 붉은 고사리"
-		},
-		"drop": false,
-		"reputation": 12,
-		"weight": 0.05,
-		"limit": 85,
-		"id": "z30my"
-	},
-	{
-		"name": {
-			"ru": "Малый ящик с продовольствием",
-			"en": "Small Crate of Rations",
-			"es": "Caja de raciones pequeña",
-			"fr": "Petite caisse de rations",
-			"ko": "소형 보급 식량 상자"
-		},
-		"drop": true,
-		"reputation": 1,
-		"id": "mrq02",
-		"weight": 1,
-		"limit": 1000
-	},
-	{
-		"name": {
-			"ru": "Ящик с запчастями",
-			"en": "Box of Spare Parts",
-			"es": "Caja de piezas de recambio",
-			"fr": "Boîte de pièces de rechange",
-			"ko": "예비 부품 상자"
-		},
-		"drop": true,
-		"reputation": 1,
-		"weight": 2.5,
-		"limit": 1000,
-		"id": "drym2"
-	},
-	{
-		"name": {
-			"ru": "Блок данных «Гамма»",
-			"en": "Gamma Data Block",
-			"es": "Bloque de datos gamma",
-			"fr": "Bloc de données Gamma",
-			"ko": "감마 데이터 블록"
-		},
-		"drop": false,
-		"reputation": 45,
-		"weight": 0.2,
-		"limit": 25,
-		"id": "y409k"
-	},
-	{
-		"name": {
-			"ru": "Военный радиопередатчик",
-			"en": "Military Radio Transmitter",
-			"es": "Transmisor de radio militar",
-			"fr": "Radio-émetteur militaire",
-			"ko": "군용 무전 송신기"
-		},
-		"drop": true,
-		"reputation": 10,
-		"currentPrice": 30000,
-		"weight": 0.4,
-		"limit": 100,
-		"id": "9d10q"
-	},
-	{
-		"name": {
-			"ru": "Блок данных «Альфа»",
-			"en": "Alpha Data Block",
-			"es": "Bloque de datos alfa",
-			"fr": "Bloc de données Alpha",
-			"ko": "알파 데이터 블록"
-		},
-		"drop": false,
-		"reputation": 45,
-		"weight": 0.2,
-		"limit": 25,
-		"id": "4k5gr"
-	},
-	{
-		"name": {
-			"ru": "Модифицированная аномальная батарея",
-			"en": "Modified Anomalous Battery",
-			"es": "Batería anómala modificada",
-			"fr": "Batterie anormale modifiée",
-			"ko": "개조된 이상 배터리"
-		},
-		"drop": false,
-		"reputation": 1000,
-		"weight": 0.45,
-		"limit": 1,
-		"id": "w3zj3"
-	},
-	{
-		"name": {
-			"ru": "Пси-маячок",
-			"en": "Psy-Tracker",
-			"es": "Rastreador psy",
-			"fr": "Traceur-Psy",
-			"ko": "사이킥 추적 장치"
-		},
-		"drop": false,
-		"reputation": 7,
-		"weight": 0.15,
-		"limit": 145,
-		"id": "9dk7y"
-	},
-	{
-		"name": {
-			"ru": "Очищенное вещество 07270",
-			"en": "Purified Substance 07270",
-			"es": "Sustancia 07270 purificada",
-			"fr": "Substance purifiée 07270",
-			"ko": "정제된 물질 07270"
-		},
-		"drop": false,
-		"reputation": 9,
-		"weight": 0.05,
-		"limit": 110,
-		"id": "gn976"
-	},
-	{
-		"name": {
-			"ru": "Промышленные запчасти",
-			"en": "Industrial Spare Parts",
-			"es": "Piezas de recambio industriales",
-			"fr": "Pièces détachées industrielles",
-			"ko": "산업용 예비 부품"
-		},
-		"drop": true,
-		"reputation": 6,
-		"currentPrice": 15000,
-		"weight": 0.4,
-		"limit": 170
-	},
-	{
-		"name": {
-			"ru": "Обычный ящик с продовольствием",
-			"en": "Common Crate of Rations",
-			"es": "Caja de raciones común",
-			"fr": "Caisse de rations communes",
-			"ko": "일반 보급 식량 상자"
-		},
-		"drop": true,
-		"reputation": 3,
-		"id": "olpkm",
-		"weight": 2,
-		"limit": 335
-	},
-	{
-		"name": {
-			"ru": "Ящик с ресурсами (Ветеран)",
-			"en": "Resource Box (Veteran)",
-			"es": "Caja de recursos (Veterano)",
-			"fr": "Caisse de ressources (Vétéran)",
-			"ko": "자원 상자 (베테랑)"
-		},
-		"reputation": 150,
-		"drop": true,
-		"weight": 7.5
-	},
-	{
-		"name": {
-			"ru": "Ящик с ресурсами (Сталкер)",
-			"en": "Resource Box (Stalker)",
-			"es": "Caja de recursos (Stalker)",
-			"fr": "Caisse de ressources (Stalker)",
-			"ko": "자원 상자 (스토커)"
-		},
-		"reputation": 150,
-		"weight": 7.7,
-		"drop": false
-	},
-	{
-		"name": {
-			"ru": "Продвинутые запчасти",
-			"en": "Advanced Spare Parts",
-			"es": "Piezas de recambio avanzadas",
-			"fr": "Pièces détachées avancées",
-			"ko": "고급 예비 부품"
-		},
-		"reputation": 50,
-		"weight": 0.1,
-		"id": "y3nmw",
-		"drop": false
-	},
-	{
-		"name": {
-			"ru": "Продвинутые инструменты",
-			"en": "Advanced Tools",
-			"es": "Herramientas avanzadas",
-			"fr": "Outils avancés",
-			"ko": "고급 도구"
-		},
-		"reputation": 50,
-		"weight": 0.01,
-		"id": "4q7pl",
-		"drop": false
-	},
-	{
-		"name": {
-			"ru": "Стандартные запчасти",
-			"en": "Standard Spare Parts",
-			"es": "Piezas de recambio estándar",
-			"fr": "Pièces détachées standard",
-			"ko": "표준 예비 부품"
-		},
-		"reputation": 10,
-		"weight": 0.1,
-		"id": "l0og1",
-		"drop": false
-	},
-	{
-		"name": {
-			"ru": "Стандартные инструменты",
-			"en": "Standard Tools",
-			"es": "Herramientas estándar",
-			"fr": "Outils standard",
-			"ko": "표준 도구"
-		},
-		"reputation": 10,
-		"weight": 0.01,
-		"id": "qjqw9",
-		"drop": false
-	},
-	{
-		"name": {
-			"ru": "Ящик с ресурсами (ветеран, чужой)",
-			"en": "Resource Box (Veteran, Foreign)",
-			"es": "Caja de recursos (Veterano, extranjero)",
-			"fr": "Caisse de ressources (Vétéran, étranger)",
-			"ko": "자원 상자 (베테랑, 외국산)"
-		},
-		"reputation": 37,
-		"drop": true,
-		"weight": 7.6
-	},
-	{
-		"name": {
-			"ru": "Голова сильной бестии",
-			"en": "Head of a Strong Beast",
-			"es": "Cabeza de bestia fuerte",
-			"fr": "Tête de Bête Forte",
-			"ko": "강력한 짐승의 머리"
-		},
-		"reputation": 35,
-		"weight": 6,
-		"id": "qjqn4",
-		"limit": 30,
-		"drop": true
-	},
-	{
-		"name": {
-			"ru": "Набор компонентов оружия (Мастер)",
-			"en": "Pack of Weapon Components (Master)",
-			"es": "Pack de componentes de armas (Maestro)",
-			"fr": "Lot de composants d'armes (Maître)",
-			"ko": "무기 부품 팩 (마스터)"
-		},
-		"reputation": 6,
-		"weight": 0.2,
-		"limit": 170,
-		"drop": false
-	},
-	{
-		"name": {
-			"ru": "Набор компонентов брони (Мастер)",
-			"en": "Pack of Armor Components (Master)",
-			"es": "Pack de componentes de armadura (Maestro)",
-			"fr": "Lot de composants d'armure (Maître)",
-			"ko": "방어구 부품 팩 (마스터)"
-		},
-		"reputation": 2,
-		"weight": 0.2,
-		"limit": 500,
-		"drop": false
-	}
+  {
+    "name": {
+      "ru": "Модифицированная аномальная батарея",
+      "en": "Modified Anomalous Battery",
+      "es": "Batería anómala modificada",
+      "fr": "Batterie anormale modifiée",
+      "ko": "개조된 이상 배터리"
+    },
+    "drop": false,
+    "reputation": 1000,
+    "weight": 0.45,
+    "limit": 1,
+    "id": "w3zj3"
+  },
+  {
+    "name": {
+      "ru": "Сердце Лимб",
+      "en": "Heart of Limbo",
+      "es": "Corazón de limbo",
+      "fr": "Cœur de Limbes",
+      "ko": "림보의 심장"
+    },
+    "drop": true,
+    "reputation": 1000,
+    "weight": 3,
+    "limit": 1,
+    "id": "rjvwy"
+  },
+  {
+    "name": {
+      "ru": "Концентрированная лимбоплазма",
+      "en": "Concentrated Limboplasma",
+      "es": "Limboplasma concentrado",
+      "fr": "Limboplasma concentré",
+      "ko": "농축된 림보플라즈마"
+    },
+    "drop": false,
+    "reputation": 800,
+    "weight": 0.3,
+    "limit": 1,
+    "id": "4k3qo"
+  },
+  {
+    "name": {
+      "ru": "Хроносфера",
+      "en": "Chronosphere",
+      "es": "Cronosfera",
+      "fr": "Chronosphère",
+      "ko": "크로노스피어"
+    },
+    "drop": false,
+    "reputation": 175,
+    "weight": 0.25,
+    "limit": 5,
+    "id": "1rl61"
+  },
+  {
+    "name": {
+      "ru": "Ящик с ресурсами (Ветеран)",
+      "en": "Resource Box (Veteran)",
+      "es": "Caja de recursos (Veterano)",
+      "fr": "Caisse de ressources (Vétéran)",
+      "ko": "자원 상자 (베테랑)"
+    },
+    "reputation": 150,
+    "drop": true,
+    "weight": 7.5
+  },
+  {
+    "name": {
+      "ru": "Ящик с ресурсами (Сталкер)",
+      "en": "Resource Box (Stalker)",
+      "es": "Caja de recursos (Stalker)",
+      "fr": "Caisse de ressources (Stalker)",
+      "ko": "자원 상자 (스토커)"
+    },
+    "reputation": 150,
+    "weight": 7.5,
+    "drop": false
+  },
+  {
+    "name": {
+      "ru": "Черная селезенка",
+      "en": "Black Spleen",
+      "es": "Bazo negro",
+      "fr": "Rate noire",
+      "ko": "시커먼 비장"
+    },
+    "drop": true,
+    "reputation": 150,
+    "weight": 1.6,
+    "limit": 8,
+    "id": "l0ryo"
+  },
+  {
+    "name": {
+      "ru": "Блок данных «Лямбда»",
+      "en": "Lambda Data Block",
+      "es": "Bloque de datos lambda",
+      "fr": "Bloc de données Lambda",
+      "ko": "람다 데이터 블록"
+    },
+    "drop": false,
+    "reputation": 150,
+    "weight": 0.2,
+    "limit": 8,
+    "id": "y4y33"
+  },
+  {
+    "name": {
+      "ru": "Остатки приборов «Шепота»",
+      "en": "Remains of Murmur Devices",
+      "es": "Restos de dispositivos de Susurro",
+      "fr": "Restes d'appareils du Murmure",
+      "ko": "속삭임 장치의 잔해"
+    },
+    "drop": true,
+    "reputation": 95,
+    "weight": 2.5,
+    "limit": 10,
+    "id": "55olq"
+  },
+  {
+    "name": {
+      "ru": "Темный Лимб",
+      "en": "Dark Limbo",
+      "es": "Limbo oscuro",
+      "fr": "Limbes Sombres",
+      "ko": "암흑 림보"
+    },
+    "drop": false,
+    "reputation": 90,
+    "weight": 0.2,
+    "limit": 10,
+    "id": "gnpr5"
+  },
+  {
+    "name": {
+      "ru": "Расцветший Горьколистник",
+      "en": "Flowering Bitterleaf",
+      "es": "Hoja amarga en flor",
+      "fr": "Vernonie fleurie",
+      "ko": "꽃 핀 고엽초"
+    },
+    "drop": false,
+    "reputation": 85,
+    "weight": 0.05,
+    "limit": 10,
+    "id": "z3ogm"
+  },
+  {
+    "name": {
+      "ru": "Драгоценности",
+      "en": "Jewelry",
+      "es": "Joyería",
+      "fr": "Bijoux",
+      "ko": "보석"
+    },
+    "drop": true,
+    "reputation": 65,
+    "id": "olpl5",
+    "weight": 0.2,
+    "limit": 15
+  },
+  {
+    "name": {
+      "ru": "Прототипы «Шепота»",
+      "en": "Murmur Prototypes",
+      "es": "Prototipos de Susurro",
+      "fr": "Prototypes du Murmure",
+      "ko": "속삭임 프로토타입"
+    },
+    "drop": true,
+    "reputation": 55,
+    "id": "vn3n7",
+    "weight": 0.3,
+    "limit": 20
+  },
+  {
+    "name": {
+      "ru": "Продвинутые запчасти",
+      "en": "Advanced Spare Parts",
+      "es": "Piezas de recambio avanzadas",
+      "fr": "Pièces détachées avancées",
+      "ko": "고급 예비 부품"
+    },
+    "reputation": 50,
+    "weight": 0.1,
+    "id": "y3nmw",
+    "drop": false
+  },
+  {
+    "name": {
+      "ru": "Продвинутые инструменты",
+      "en": "Advanced Tools",
+      "es": "Herramientas avanzadas",
+      "fr": "Outils avancés",
+      "ko": "고급 도구"
+    },
+    "reputation": 50,
+    "weight": 0.01,
+    "id": "4q7pl",
+    "drop": false
+  },
+  {
+    "name": {
+      "ru": "Портативный квантовый генератор",
+      "en": "Portable Quantum Generator",
+      "es": "Generador cuántico portátil",
+      "fr": "Générateur quantique portable",
+      "ko": "휴대용 양자 발전기"
+    },
+    "drop": false,
+    "reputation": 50,
+    "weight": 3,
+    "limit": 20,
+    "id": "gn975"
+  },
+  {
+    "name": {
+      "ru": "Блок данных «Гамма»",
+      "en": "Gamma Data Block",
+      "es": "Bloque de datos gamma",
+      "fr": "Bloc de données Gamma",
+      "ko": "감마 데이터 블록"
+    },
+    "drop": false,
+    "reputation": 45,
+    "weight": 0.2,
+    "limit": 25,
+    "id": "y409k"
+  },
+  {
+    "name": {
+      "ru": "Блок данных «Бета»",
+      "en": "Beta Data Block",
+      "es": "Bloque de datos beta",
+      "fr": "Bloc de données Bêta",
+      "ko": "베타 데이터 블록"
+    },
+    "drop": false,
+    "reputation": 45,
+    "weight": 0.2,
+    "limit": 25,
+    "id": "dr61j"
+  },
+  {
+    "name": {
+      "ru": "Блок данных «Альфа»",
+      "en": "Alpha Data Block",
+      "es": "Bloque de datos alfa",
+      "fr": "Bloc de données Alpha",
+      "ko": "알파 데이터 블록"
+    },
+    "drop": false,
+    "reputation": 45,
+    "weight": 0.2,
+    "limit": 25,
+    "id": "4k5gr"
+  },
+  {
+    "name": {
+      "ru": "Ящик с ресурсами (ветеран, чужой)",
+      "en": "Resource Box (Veteran, Foreign)",
+      "es": "Caja de recursos (Veterano, extranjero)",
+      "fr": "Caisse de ressources (Vétéran, étranger)",
+      "ko": "자원 상자 (베테랑, 외국산)"
+    },
+    "reputation": 37,
+    "drop": true,
+    "weight": 7.5
+  },
+  {
+    "name": {
+      "ru": "Компоненты редких сплавов",
+      "en": "Rare Alloy Components",
+      "es": "Componentes de aleación raros",
+      "fr": "Composants en alliage rare",
+      "ko": "희귀 합금 부품"
+    },
+    "drop": true,
+    "reputation": 35,
+    "weight": 0.4,
+    "limit": 30,
+    "id": "j0q0l"
+  },
+  {
+    "name": {
+      "ru": "Голова сильной бестии",
+      "en": "Head of a Strong Beast",
+      "es": "Cabeza de bestia fuerte",
+      "fr": "Tête de Bête Forte",
+      "ko": "강력한 짐승의 머리"
+    },
+    "reputation": 35,
+    "weight": 6,
+    "id": "qjqn4",
+    "limit": 30,
+    "drop": true
+  },
+  {
+    "name": {
+      "ru": "Системы наведения",
+      "en": "Targeting Systems",
+      "es": "Sistemas de guiado",
+      "fr": "Systèmes de visée",
+      "ko": "조준 시스템"
+    },
+    "drop": true,
+    "reputation": 35,
+    "id": "q0q04",
+    "weight": 0.4,
+    "limit": 30
+  },
+  {
+    "name": {
+      "ru": "Медицинские инструменты",
+      "en": "Medical Instruments",
+      "es": "Instrumentos médicos",
+      "fr": "Instruments médicaux",
+      "ko": "의료 기구"
+    },
+    "drop": true,
+    "reputation": 20,
+    "weight": 0.3,
+    "limit": 50,
+    "id": "y4n40"
+  },
+  {
+    "name": {
+      "ru": "Запчасти для ПДА",
+      "en": "PDA Spare Parts",
+      "es": "Piezas de recambio de PDA",
+      "fr": "Pièces de rechange pour PDA",
+      "ko": "PDA 예비 부품"
+    },
+    "drop": true,
+    "reputation": 18,
+    "weight": 0.7,
+    "limit": 55,
+    "id": "z3wgm"
+  },
+  {
+    "name": {
+      "ru": "Глаз сильного бурелома",
+      "en": "Strong Behemoth’s Eye",
+      "es": "Ojo de mastodonte fuerte",
+      "fr": "Œil de Béhémoth Fort",
+      "ko": "강력한 베히모스 눈"
+    },
+    "drop": true,
+    "reputation": 15,
+    "weight": 1,
+    "limit": 70,
+    "id": "knpzj"
+  },
+  {
+    "name": {
+      "ru": "Лоскут светящейся кожи",
+      "en": "Graft of Glowing Skin",
+      "es": "Injerto de piel brillante",
+      "fr": "Greffe de peau brillante",
+      "ko": "빛나는 살가죽"
+    },
+    "drop": true,
+    "reputation": 15,
+    "weight": 0.4,
+    "limit": 70,
+    "id": "krpnp"
+  },
+  {
+    "name": {
+      "ru": "Цветущий рыжий папоротник",
+      "en": "Flowering Red Fern",
+      "es": "Helecho rojo en flor",
+      "fr": "Fougère rouge fleurie",
+      "ko": "꽃 핀 붉은 고사리"
+    },
+    "drop": false,
+    "reputation": 12,
+    "weight": 0.05,
+    "limit": 85,
+    "id": "z30my"
+  },
+  {
+    "name": {
+      "ru": "Комплект заводских инструментов",
+      "en": "Factory Tool Set",
+      "es": "Conjunto de herramientas de fábrica",
+      "fr": "Outils d'usine",
+      "ko": "공장 도구 세트"
+    },
+    "drop": true,
+    "reputation": 11,
+    "weight": 0.4,
+    "limit": 90,
+    "id": "gn1nn"
+  },
+  {
+    "name": {
+      "ru": "Стандартные запчасти",
+      "en": "Standard Spare Parts",
+      "es": "Piezas de recambio estándar",
+      "fr": "Pièces détachées standard",
+      "ko": "표준 예비 부품"
+    },
+    "reputation": 10,
+    "weight": 0.1,
+    "id": "l0og1",
+    "drop": false
+  },
+  {
+    "name": {
+      "ru": "Стандартные инструменты",
+      "en": "Standard Tools",
+      "es": "Herramientas estándar",
+      "fr": "Outils standard",
+      "ko": "표준 도구"
+    },
+    "reputation": 10,
+    "weight": 0.01,
+    "id": "qjqw9",
+    "drop": false
+  },
+  {
+    "name": {
+      "ru": "Военный радиопередатчик",
+      "en": "Military Radio Transmitter",
+      "es": "Transmisor de radio militar",
+      "fr": "Radio-émetteur militaire",
+      "ko": "군용 무전 송신기"
+    },
+    "drop": true,
+    "reputation": 10,
+    "currentPrice": 30000,
+    "weight": 0.4,
+    "limit": 100,
+    "id": "9d10q"
+  },
+  {
+    "name": {
+      "ru": "Медная катушка",
+      "en": "Copper Coil",
+      "es": "Bobina de cobre",
+      "fr": "Bobine en cuivre",
+      "ko": "구리 코일"
+    },
+    "drop": true,
+    "reputation": 10,
+    "weight": 0.12,
+    "limit": 100,
+    "id": "9d3gy"
+  },
+  {
+    "name": {
+      "ru": "Очищенное вещество 07270",
+      "en": "Purified Substance 07270",
+      "es": "Sustancia 07270 purificada",
+      "fr": "Substance purifiée 07270",
+      "ko": "정제된 물질 07270"
+    },
+    "drop": false,
+    "reputation": 9,
+    "weight": 0.05,
+    "limit": 110,
+    "id": "gn976"
+  },
+  {
+    "name": {
+      "ru": "Рука сильного шныря",
+      "en": "Strong Skitter’s Hand",
+      "es": "Mano de merodeador fuerte",
+      "fr": "Main de Pilleur Fort",
+      "ko": "강력한 스키터 손"
+    },
+    "drop": true,
+    "reputation": 9,
+    "weight": 0.5,
+    "limit": 110,
+    "id": "wjlzz"
+  },
+  {
+    "name": {
+      "ru": "Пси-маячок",
+      "en": "Psy-Tracker",
+      "es": "Rastreador psy",
+      "fr": "Traceur-Psy",
+      "ko": "사이킥 추적 장치"
+    },
+    "drop": false,
+    "reputation": 7,
+    "weight": 0.15,
+    "limit": 145,
+    "id": "9dk7y"
+  },
+  {
+    "name": {
+      "ru": "Сердце мутанта",
+      "en": "Mutant Heart",
+      "es": "Corazón de mutante",
+      "fr": "Cœur de mutant",
+      "ko": "돌연변이의 심장"
+    },
+    "drop": true,
+    "weight": 0.55,
+    "reputation": 7,
+    "limit": 145,
+    "id": "pjv04"
+  },
+  {
+    "name": {
+      "ru": "Промышленные запчасти",
+      "en": "Industrial Spare Parts",
+      "es": "Piezas de recambio industriales",
+      "fr": "Pièces détachées industrielles",
+      "ko": "산업용 예비 부품"
+    },
+    "drop": true,
+    "reputation": 6,
+    "currentPrice": 15000,
+    "weight": 0.4,
+    "limit": 170,
+    "id": "w3l3z"
+  },
+  {
+    "name": {
+      "ru": "Набор компонентов оружия (Мастер)",
+      "en": "Pack of Weapon Components (Master)",
+      "es": "Pack de componentes de armas (Maestro)",
+      "fr": "Lot de composants d'armes (Maître)",
+      "ko": "무기 부품 팩 (마스터)"
+    },
+    "reputation": 6,
+    "weight": 0.2,
+    "limit": 170,
+    "drop": false,
+    "id": "3gq6k"
+  },
+  {
+    "name": {
+      "ru": "Компоненты детекторов",
+      "en": "Detector Components",
+      "es": "Componentes de detectores",
+      "fr": "Composants de détecteurs",
+      "ko": "탐지기 부품"
+    },
+    "drop": true,
+    "weight": 0.5,
+    "reputation": 6,
+    "limit": 165
+  },
+  {
+    "name": {
+      "ru": "Дорогие сигареты",
+      "en": "Expensive Cigarettes",
+      "es": "Cigarrillos caros",
+      "fr": "Cigarettes chères",
+      "ko": "고급 담배"
+    },
+    "drop": true,
+    "reputation": 5,
+    "id": "4kodo",
+    "weight": 0.28,
+    "limit": 200
+  },
+  {
+    "name": {
+      "ru": "Протоартефакт",
+      "en": "Protoartifact",
+      "es": "Protoartefacto",
+      "fr": "Proto-artéfact",
+      "ko": "원시아티팩트"
+    },
+    "drop": true,
+    "reputation": 4,
+    "weight": 0,
+    "limit": 250,
+    "id": "dm6l2"
+  },
+  {
+    "name": {
+      "ru": "Сменный аккумулятор",
+      "en": "Spare Battery",
+      "es": "Batería de repuesto",
+      "fr": "Batterie de rechange",
+      "ko": "교체용 배터리"
+    },
+    "drop": true,
+    "weight": 0.3,
+    "reputation": 4,
+    "limit": 250,
+    "id": "w3923"
+  },
+  {
+    "name": {
+      "ru": "Лимфа",
+      "en": "Lymph",
+      "es": "Linfa",
+      "fr": "Lymphe",
+      "ko": "림프"
+    },
+    "drop": true,
+    "weight": 0.28,
+    "reputation": 3,
+    "limit": 335
+  },
+  {
+    "name": {
+      "ru": "Набор компонентов брони (Мастер)",
+      "en": "Pack of Armor Components (Master)",
+      "es": "Pack de componentes de armadura (Maestro)",
+      "fr": "Lot de composants d'armure (Maître)",
+      "ko": "방어구 부품 팩 (마스터)"
+    },
+    "reputation": 2,
+    "weight": 0.2,
+    "limit": 500,
+    "drop": false,
+    "id": "1rlkq"
+  },
+  {
+    "name": {
+      "ru": "Соленоид",
+      "en": "Solenoid",
+      "es": "Solenoide",
+      "fr": "Solénoïde",
+      "ko": "솔레노이드"
+    },
+    "drop": true,
+    "reputation": 2,
+    "weight": 0.4,
+    "limit": 500,
+    "id": "gnk55"
+  },
+  {
+    "name": {
+      "ru": "Антисептик",
+      "en": "Antiseptic",
+      "es": "Antiséptico",
+      "fr": "Antiseptique",
+      "ko": "소독약"
+    },
+    "drop": true,
+    "weight": 0.16,
+    "reputation": 2,
+    "limit": 500
+  },
+  {
+    "name": {
+      "ru": "Жетон бойца",
+      "en": "Fighter's Token",
+      "es": "Ficha de combatiente",
+      "fr": "Jeton de combattant",
+      "ko": "전투원 인식표"
+    },
+    "drop": true,
+    "weight": 0.08,
+    "reputation": 2,
+    "limit": 500,
+    "id": "vn3jp"
+  }
 ]
