@@ -7,6 +7,7 @@ import {
 	NEWYEAR_MAX_LIMIT,
 	NEWYEAR_MAX_OFFSET,
 	getNewYearLeaderboard,
+	getNewYearMetrics,
 } from './newyear'
 
 export const serverOnlineRoutes = createElysia().group(
@@ -55,6 +56,26 @@ export const serverOnlineRoutes = createElysia().group(
 				}
 			)
 			.get(
+				'/newyear/metrics',
+				{
+					query: t.Object({
+						region: t.Optional(
+							t.Union([t.Literal('ru'), t.Literal('eu')])
+						),
+					}),
+					detail: { tags: ['Server Online'] },
+				},
+				async ({ query, status }) => {
+					try {
+						return await getNewYearMetrics(
+							query.region === 'eu' ? 'EU' : 'RU'
+						)
+					} catch {
+						return status(502, { error: 'Upstream unavailable' })
+					}
+				}
+			)
+			.get(
 				'/newyear',
 				{
 					query: t.Object({
@@ -73,6 +94,7 @@ export const serverOnlineRoutes = createElysia().group(
 								maximum: NEWYEAR_MAX_OFFSET,
 							})
 						),
+						search: t.Optional(t.String()),
 					}),
 					detail: { tags: ['Server Online'] },
 				},
@@ -81,7 +103,8 @@ export const serverOnlineRoutes = createElysia().group(
 						return await getNewYearLeaderboard(
 							query.region === 'eu' ? 'EU' : 'RU',
 							query.limit ?? NEWYEAR_DEFAULT_LIMIT,
-							query.offset ?? 0
+							query.offset ?? 0,
+							query.search ?? ''
 						)
 					} catch {
 						return status(502, { error: 'Upstream unavailable' })
