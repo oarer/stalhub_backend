@@ -20,7 +20,8 @@ export const NEWYEAR_METRICS_PERIOD_MS: Record<NewYearMetricsPeriod, number> =
 	}
 
 const NEWYEAR_UPSTREAM_LIMIT = 1001
-const NEWYEAR_METRICS_HISTORY_MAX_AGE_MS = 2 * 60 * 60 * 1000
+const NEWYEAR_METRICS_HISTORY_MAX_AGE_MS = 62 * 60 * 1000
+const NEWYEAR_METRICS_HISTORY_MAX_ENTRIES = 62
 const NEWYEAR_METRICS_BASELINE_TOLERANCE_MS = 90 * 1000
 const NEWYEAR_METRICS_HISTORY_PATH = resolve(
 	process.cwd(),
@@ -75,8 +76,8 @@ export interface NewYearCohortMetric {
 	size: number
 	minScore: number | null
 	topScore: number | null
-	scoreSum: number | null
-	growth: NewYearGrowthMetrics
+	minGrowth: NewYearGrowthMetrics
+	topGrowth: NewYearGrowthMetrics
 }
 
 export interface NewYearMetrics {
@@ -91,23 +92,27 @@ export interface NewYearMetrics {
 }
 
 type MetricsSnapshot = {
+	players: NewYearHistoryPlayer[]
 	top: NewYearEntry | null
 	top250: NewYearCohortSnapshot
 	top1000: NewYearCohortSnapshot
 	fetchedAt: number
 }
 
+type NewYearHistoryPlayer = {
+	position: number
+	nickname: string
+	score: number
+}
+
 type NewYearCohortSnapshot = {
 	minScore: number | null
 	topScore: number | null
-	scoreSum: number | null
 }
 
 type MetricsHistoryEntry = {
 	fetchedAt: number
-	topScore: number | null
-	top250: NewYearCohortSnapshot
-	top1000: NewYearCohortSnapshot
+	players: NewYearHistoryPlayer[]
 }
 
 type MetricsHistoryFile = {
@@ -206,26 +211,33 @@ function unavailableNewYear(
 }
 
 function summarizeCohort(
-	players: NewYearEntry[],
+	players: Array<Pick<NewYearEntry, 'position' | 'score'>>,
 	size: number
 ): NewYearCohortSnapshot {
 	const cohort = players
 		.filter((player) => player.position >= 1 && player.position <= size)
 		.sort((a, b) => a.position - b.position)
 	if (cohort.length === 0) {
-		return { minScore: null, topScore: null, scoreSum: null }
+		return { minScore: null, topScore: null }
 	}
 
 	return {
 		minScore: cohort[cohort.length - 1].score,
 		topScore: cohort[0].score,
-		scoreSum: cohort.reduce((sum, player) => sum + player.score, 0),
 	}
 }
 
 function createMetricsSnapshot(players: NewYearEntry[]): MetricsSnapshot {
-	const sorted = [...players].sort((a, b) => a.position - b.position)
+	const sorted = [...players]
+		.filter((player) => player.position >= 1 && player.position <= 1000)
+		.sort((a, b) => a.position - b.position)
+	const historyPlayers = sorted.map(({ position, nickname, score }) => ({
+		position,
+		nickname,
+		score,
+	}))
 	return {
+		players: historyPlayers,
 		top: sorted[0] ?? null,
 		top250: summarizeCohort(sorted, 250),
 		top1000: summarizeCohort(sorted, 1000),
@@ -261,24 +273,27 @@ function emptyComparedAt(): NewYearComparedAt {
 	}
 }
 
-function parseCohortSnapshot(value: unknown): NewYearCohortSnapshot {
-	const record = asRecord(value)
-	return {
-		minScore: asNumber(record.minScore),
-		topScore: asNumber(record.topScore),
-		scoreSum: asNumber(record.scoreSum),
-	}
-}
-
 function parseHistoryEntry(value: unknown): MetricsHistoryEntry | null {
 	const record = asRecord(value)
 	const fetchedAt = asNumber(record.fetchedAt)
-	if (fetchedAt === null) return null
+	if (fetchedAt === null || !Array.isArray(record.players)) return null
+	const players = record.players
+		.map((value) => {
+			const player = asRecord(value)
+			const position = asNumber(player.position)
+			const nickname = asString(player.nickname)
+			const score = asNumber(player.score)
+			if (position === null || nickname === null || score === null) {
+				return null
+			}
+			return { position, nickname, score }
+		})
+		.filter((player): player is NewYearHistoryPlayer => player !== null)
+		.filter((player) => player.position >= 1 && player.position <= 1000)
+		.sort((a, b) => a.position - b.position)
 	return {
 		fetchedAt,
-		topScore: asNumber(record.topScore),
-		top250: parseCohortSnapshot(record.top250),
-		top1000: parseCohortSnapshot(record.top1000),
+		players,
 	}
 }
 
@@ -293,8 +308,8 @@ function loadMetricsHistory(): void {
 
 	let parsed: MetricsHistoryFile
 	try {
-		parsed = JSON.parse(
-			readFileSync(NEWYEAR_METRICS_HISTORY_PATH, 'utf-8')
+		parsed = asRecord(
+			JSON.parse(readFileSync(NEWYEAR_METRICS_HISTORY_PATH, 'utf-8'))
 		) as MetricsHistoryFile
 	} catch {
 		return
@@ -313,7 +328,10 @@ function loadMetricsHistory(): void {
 					entry !== null && entry.fetchedAt >= cutoff
 			)
 			.sort((a, b) => a.fetchedAt - b.fetchedAt)
-		metricsHistory.set(region, entries)
+		metricsHistory.set(
+			region,
+			entries.slice(-NEWYEAR_METRICS_HISTORY_MAX_ENTRIES)
+		)
 	}
 }
 
@@ -353,9 +371,7 @@ function recordMetricsHistory(
 	const entries = metricsHistory.get(region) ?? []
 	const entry: MetricsHistoryEntry = {
 		fetchedAt: snapshot.fetchedAt,
-		topScore: snapshot.top?.score ?? null,
-		top250: snapshot.top250,
-		top1000: snapshot.top1000,
+		players: snapshot.players,
 	}
 	const bucket = Math.floor(entry.fetchedAt / 60_000)
 	const last = entries[entries.length - 1]
@@ -366,7 +382,9 @@ function recordMetricsHistory(
 	}
 
 	const cutoff = entry.fetchedAt - NEWYEAR_METRICS_HISTORY_MAX_AGE_MS
-	const trimmed = entries.filter((item) => item.fetchedAt >= cutoff)
+	const trimmed = entries
+		.filter((item) => item.fetchedAt >= cutoff)
+		.slice(-NEWYEAR_METRICS_HISTORY_MAX_ENTRIES)
 	metricsHistory.set(region, trimmed)
 	saveMetricsHistory()
 }
@@ -400,8 +418,10 @@ function buildNewYearMetrics(
 	history: MetricsHistoryEntry[]
 ): NewYearMetrics {
 	const topGrowth = emptyGrowthMetrics()
-	const top250Growth = emptyGrowthMetrics()
-	const top1000Growth = emptyGrowthMetrics()
+	const top250MinGrowth = emptyGrowthMetrics()
+	const top250TopGrowth = emptyGrowthMetrics()
+	const top1000MinGrowth = emptyGrowthMetrics()
+	const top1000TopGrowth = emptyGrowthMetrics()
 	const comparedAt = emptyComparedAt()
 
 	for (const period of NEWYEAR_METRICS_PERIODS) {
@@ -413,17 +433,34 @@ function buildNewYearMetrics(
 		comparedAt[period] = baseline
 			? new Date(baseline.fetchedAt).toISOString()
 			: null
+		const baselineTop = baseline
+			? summarizeCohort(baseline.players, 1)
+			: null
+		const baseline250 = baseline
+			? summarizeCohort(baseline.players, 250)
+			: null
+		const baseline1000 = baseline
+			? summarizeCohort(baseline.players, 1000)
+			: null
 		topGrowth[period] = delta(
 			snapshot.top?.score ?? null,
-			baseline?.topScore ?? null
+			baselineTop?.topScore ?? null
 		)
-		top250Growth[period] = delta(
-			snapshot.top250.scoreSum,
-			baseline?.top250.scoreSum ?? null
+		top250MinGrowth[period] = delta(
+			snapshot.top250.minScore,
+			baseline250?.minScore ?? null
 		)
-		top1000Growth[period] = delta(
-			snapshot.top1000.scoreSum,
-			baseline?.top1000.scoreSum ?? null
+		top250TopGrowth[period] = delta(
+			snapshot.top250.topScore,
+			baseline250?.topScore ?? null
+		)
+		top1000MinGrowth[period] = delta(
+			snapshot.top1000.minScore,
+			baseline1000?.minScore ?? null
+		)
+		top1000TopGrowth[period] = delta(
+			snapshot.top1000.topScore,
+			baseline1000?.topScore ?? null
 		)
 	}
 
@@ -440,12 +477,14 @@ function buildNewYearMetrics(
 		top250: {
 			size: 250,
 			...snapshot.top250,
-			growth: top250Growth,
+			minGrowth: top250MinGrowth,
+			topGrowth: top250TopGrowth,
 		},
 		top1000: {
 			size: 1000,
 			...snapshot.top1000,
-			growth: top1000Growth,
+			minGrowth: top1000MinGrowth,
+			topGrowth: top1000TopGrowth,
 		},
 		updatedAt: data.updatedAt,
 		observedAt: data.observedAt,
@@ -459,8 +498,8 @@ function unavailableCohort(size: number): NewYearCohortMetric {
 		size,
 		minScore: null,
 		topScore: null,
-		scoreSum: null,
-		growth: emptyGrowthMetrics(),
+		minGrowth: emptyGrowthMetrics(),
+		topGrowth: emptyGrowthMetrics(),
 	}
 }
 
