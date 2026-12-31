@@ -19,8 +19,14 @@ type DonateItem = {
 
 type ListingEntry = {
 	data: string
-	icon: string
+	icon?: string
 	name: Record<string, string>
+}
+
+function iconFromData(data?: string): string | null {
+	if (!data) return null
+	if (!data.startsWith('/items/')) return null
+	return data.replace(/^\/items\//, '/icons/').replace(/\.json$/i, '.png')
 }
 
 let listingMap: Map<string, ListingEntry> | null = null
@@ -62,7 +68,7 @@ export const routeDonate = createElysia().get(
 				amount: it.amount,
 				stalcoins: it.stalcoins,
 				name: entry?.name ?? it.name,
-				icon: entry?.icon ?? null,
+				icon: entry?.icon ?? iconFromData(entry?.data) ?? null,
 				has_market: !!it.market?.has_market && price > 0,
 				price,
 				price_per_coin: Math.round(perCoin * 100) / 100,
