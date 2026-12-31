@@ -7,6 +7,7 @@ import { apiClient } from '@/app/interceptors/sc.interceptor'
 import { env } from '@/env'
 import { costOf, QUOTA_PER_MINUTE_TOKEN, SC_EAPI_BASE_URL } from './config'
 import { listNodes, markNodeError, markNodeSeen, pickNode } from './nodes'
+import { paceNode, sleep } from './pacing'
 import { pickToken } from './pool'
 import { release, releaseNode, tryReserveNode } from './quota'
 import {
@@ -140,10 +141,14 @@ export async function gatewayRequest<T>(
 					message: 'All SC nodes IP-exhausted (800 uses/min each)',
 				} satisfies NormalizedGatewayError
 			}
+			const directDelay = paceNode('direct', cost)
+			if (directDelay > 0) await sleep(directDelay)
 			return executeDirect<T>(token.value, path, options)
 		}
 
 		try {
+			const delay = paceNode(node.id, cost)
+			if (delay > 0) await sleep(delay)
 			const res = await executeViaNode(
 				node.base_url,
 				node.api_key,
