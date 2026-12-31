@@ -33,6 +33,8 @@
 - [loot.md](loot.md) — лут
 - [metrics.md](metrics.md) — метрики
 - [clan.md](clan.md) — кланы
+- [personal.md](personal.md) — личная аналитика персонажа (дневные и месячные слепки)
+- [recap.md](recap.md) — годовой рекап пользователя
 - [admin.md](admin.md) — административный API
 
 ---

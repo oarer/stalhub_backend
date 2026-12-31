@@ -17,6 +17,7 @@ import { healthRoutes } from './health'
 import { moderationRoutes } from './moderation'
 import { notificationsRoutes } from './notifications'
 import { permissionsRoutes } from './permissions'
+import { adminRecapRoutes } from './recaps'
 import { rolesRoutes } from './roles'
 import { scAdminRoutes } from './sc-nodes'
 import { unoAdminRoutes } from './uno'
@@ -106,6 +107,7 @@ export const adminRoutes = createElysia()
 			.use(bansRoutes)
 			.use(adminArtsRoutes)
 			.use(adminAwardsRoutes)
+			.use(adminRecapRoutes)
 			.use(scAdminRoutes)
 			.use(feedSourcesRoutes)
 			.use(feedCategoriesRoutes)

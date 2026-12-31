@@ -262,6 +262,10 @@ model User {
   personal_profile PersonalProfile?
   award_votes      AwardVote[]
 
+  year_recaps                UserRecap[]
+  personal_daily_snapshots   PersonalDailySnapshot[]
+  personal_monthly_snapshots PersonalMonthlySnapshot[]
+
   artist_profile        ArtistProfile?
   commissions_requested CommissionOrder[]   @relation("CommissionCustomer")
   commissions_received  CommissionOrder[]   @relation("CommissionArtist")
@@ -1630,15 +1634,15 @@ model AwardCampaign {
 }
 
 model AwardCategory {
-  id               String            @id @default(cuid())
-  campaign_id      String
-  slug             String
-  title_i18n       Json
-  description_i18n Json?
-  kind             AwardCategoryKind @default(NOMINEES)
-  position         Int               @default(0)
-  image_url        String?
-  allow_suggestions Boolean          @default(false)
+  id                String            @id @default(cuid())
+  campaign_id       String
+  slug              String
+  title_i18n        Json
+  description_i18n  Json?
+  kind              AwardCategoryKind @default(NOMINEES)
+  position          Int               @default(0)
+  image_url         String?
+  allow_suggestions Boolean           @default(false)
 
   campaign AwardCampaign  @relation(fields: [campaign_id], references: [id], onDelete: Cascade)
   nominees AwardNominee[]
@@ -1650,7 +1654,7 @@ model AwardCategory {
 }
 
 model AwardNominee {
-  id                String    @id @default(cuid())
+  id                String             @id @default(cuid())
   category_id       String
   name              String
   avatar_url        String?
@@ -1663,7 +1667,7 @@ model AwardNominee {
   nominated_by      Int?
   social_links      Json?
   description_i18n  Json?
-  position          Int       @default(0)
+  position          Int                @default(0)
   manual_place      Int?
   player_uuid       String?
   player_region     String?
@@ -1673,8 +1677,8 @@ model AwardNominee {
   rejection_reason  String?
   reviewed_by       Int?
   reviewed_at       DateTime?
-  created_at        DateTime  @default(now())
-  updated_at        DateTime  @updatedAt
+  created_at        DateTime           @default(now())
+  updated_at        DateTime           @updatedAt
 
   category AwardCategory @relation(fields: [category_id], references: [id], onDelete: Cascade)
   votes    AwardVote[]
@@ -1728,4 +1732,95 @@ model HotAuctionConfig {
   updated_by         Int?
 
   @@map("hot_auction_config")
+}
+
+// =================== YEAR RECAP ===================
+
+enum RecapStatus {
+  DRAFT
+  GENERATING
+  REVIEW
+  PUBLISHED
+  FAILED
+}
+
+model RecapYear {
+  year                  Int         @id
+  status                RecapStatus @default(DRAFT)
+  period_start          DateTime
+  period_end            DateTime
+  users_count           Int         @default(0)
+  generation_started_at DateTime?
+  generated_at          DateTime?
+  generation_error      String?
+  approved_by           Int?
+  approved_at           DateTime?
+  created_at            DateTime    @default(now())
+  updated_at            DateTime    @updatedAt
+
+  recaps UserRecap[]
+
+  @@map("recap_years")
+}
+
+model UserRecap {
+  id             Int      @id @default(autoincrement())
+  year           Int
+  user_id        Int
+  data           Json     @default("{}")
+  activity_score Int      @default(0)
+  created_at     DateTime @default(now())
+
+  recap_year RecapYear @relation(fields: [year], references: [year], onDelete: Cascade)
+  user       User      @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@unique([year, user_id])
+  @@index([year, activity_score])
+  @@index([user_id, year])
+  @@map("user_recaps")
+}
+
+// =================== PERSONAL ANALYTICS ===================
+
+model PersonalDailySnapshot {
+  id             Int      @id @default(autoincrement())
+  user_id        Int
+  day            DateTime @db.Date
+  region         String
+  character_name String
+  character_uuid String?
+  stats          Json     @default("[]")
+  profile        Json?
+  captured_at    DateTime @default(now())
+  created_at     DateTime @default(now())
+
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@unique([user_id, day])
+  @@index([user_id, day])
+  @@map("personal_daily_snapshots")
+}
+
+model PersonalMonthlySnapshot {
+  id             Int       @id @default(autoincrement())
+  user_id        Int
+  year           Int
+  month          Int
+  region         String
+  character_name String
+  character_uuid String?
+  period_start   DateTime
+  period_end     DateTime
+  days_with_data Int       @default(0)
+  first_day      DateTime? @db.Date
+  last_day       DateTime? @db.Date
+  data           Json      @default("{}")
+  created_at     DateTime  @default(now())
+  updated_at     DateTime  @updatedAt
+
+  user User @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@unique([user_id, year, month])
+  @@index([user_id, year, month])
+  @@map("personal_monthly_snapshots")
 }

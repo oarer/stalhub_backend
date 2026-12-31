@@ -15,3 +15,35 @@ export function mskHour(): number {
 export function isBeforeMskHour(hour: number): boolean {
 	return mskHour() < hour
 }
+
+export function mskYear(d: Date = new Date()): number {
+	return Number(mskDate(d).slice(0, 4))
+}
+
+export function mskYearPeriod(year: number): {
+	start: Date
+	end: Date
+} {
+	return {
+		start: new Date(Date.UTC(year, 0, 1) - MSK_OFFSET_MS),
+		end: new Date(Date.UTC(year + 1, 0, 1) - MSK_OFFSET_MS),
+	}
+}
+
+export function mskMonthPeriod(
+	year: number,
+	month: number
+): { start: Date; end: Date } {
+	return {
+		start: new Date(Date.UTC(year, month - 1, 1) - MSK_OFFSET_MS),
+		end: new Date(Date.UTC(year, month, 1) - MSK_OFFSET_MS),
+	}
+}
+
+export function mskDay(d: Date = new Date()): Date {
+	return new Date(`${mskDate(d)}T00:00:00.000Z`)
+}
+
+export function mskDayKey(d: Date): string {
+	return d.toISOString().slice(0, 10)
+}

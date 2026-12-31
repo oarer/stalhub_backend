@@ -32,6 +32,7 @@ import { metricsRoute } from './metrics'
 import { personalRoutes } from './personal'
 import { playersRoute } from './player'
 import { postsRoutes } from './posts'
+import { recapRoutes } from './recap'
 import { serverOnlineRoutes } from './server-online'
 import { tierListsRoutes } from './tier-lists'
 import { unoRoutes } from './uno'
@@ -73,6 +74,7 @@ export const api = createElysia()
 	.use(loadoutRoutes)
 	.use(personalRoutes)
 	.use(postsRoutes)
+	.use(recapRoutes)
 	.use(serverOnlineRoutes)
 	.use(unoRoutes)
 	.use(internalRoutes)

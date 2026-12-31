@@ -106,6 +106,46 @@ export const personalRoutes = createElysia()
 					})
 			)
 			.get(
+				'/monthly',
+				{
+					beforeHandle: [requireAuth],
+					query: t.Object({
+						year: t.Optional(
+							t.Numeric({ minimum: 2000, maximum: 3000 })
+						),
+					}),
+					detail: { tags: ['Personal'] },
+				},
+				({ store, query }) =>
+					personalService.getMonthlySnapshots(
+						store.authUserId!,
+						query.year
+					)
+			)
+			.get(
+				'/monthly/:year/:month',
+				{
+					beforeHandle: [requireAuth],
+					params: t.Object({
+						year: t.Numeric({ minimum: 2000, maximum: 3000 }),
+						month: t.Numeric({ minimum: 1, maximum: 12 }),
+					}),
+					detail: { tags: ['Personal'] },
+				},
+				async ({ store, params, set }) => {
+					const row = await personalService.getMonthlySnapshot(
+						store.authUserId!,
+						params.year,
+						params.month
+					)
+					if (!row) {
+						set.status = 404
+						return { error: 'Monthly snapshot not found' }
+					}
+					return row
+				}
+			)
+			.get(
 				'/summary',
 				{ beforeHandle: [requireAuth], detail: { tags: ['Personal'] } },
 				({ store }) => personalService.getSummary(store.authUserId!)

@@ -14,6 +14,9 @@ import {
 } from '@/app/api/server-online/newyear'
 import { refreshStorms } from '@/app/api/server-online/storms'
 import { generateSystemTierLists } from '@/app/api/tier-lists/generator'
+import { RECAP_MIN_YEAR } from '@/app/api/recap/constants'
+import { generateYear as generateRecapYear } from '@/app/api/admin/recaps/service'
+import { mskYear } from '@/lib/msk'
 import { updateAllRegions as updateUpgradePrices } from '@/app/api/upgrade-prices/upgrade-prices.service'
 import { withTracking } from '@/lib/cron-status'
 import { prisma } from '@/lib/prisma'
@@ -473,14 +476,57 @@ export const crons = createElysia()
 	)
 	.use(
 		cron({
-			name: 'personalSnapshots',
-			pattern: '7 */12 * * *',
+			name: 'recapYearAutoGenerate',
+			pattern: '0 4 1-7 1 *',
+			timezone: 'Europe/Moscow',
 			run: withTracking(
-				'personalSnapshots',
-				'7 */12 * * *',
-				undefined,
+				'recapYearAutoGenerate',
+				'0 4 1-7 1 *',
+				'Europe/Moscow',
+				async () => {
+					const year = mskYear() - 1
+					if (year < RECAP_MIN_YEAR) return
+					const existing = await prisma.recapYear.findUnique({
+						where: { year },
+						select: { status: true },
+					})
+					if (
+						existing &&
+						existing.status !== 'DRAFT' &&
+						existing.status !== 'FAILED'
+					)
+						return
+					await generateRecapYear(year)
+				}
+			),
+		})
+	)
+	.use(
+		cron({
+			name: 'personalDailySnapshot',
+			pattern: '50 23 * * *',
+			timezone: 'Europe/Moscow',
+			run: withTracking(
+				'personalDailySnapshot',
+				'50 23 * * *',
+				'Europe/Moscow',
 				async () => {
 					await personalService.snapshotAll()
+				}
+			),
+		})
+	)
+	.use(
+		cron({
+			name: 'personalMonthlyAggregate',
+			pattern: '0 1 1 * *',
+			timezone: 'Europe/Moscow',
+			run: withTracking(
+				'personalMonthlyAggregate',
+				'0 1 1 * *',
+				'Europe/Moscow',
+				async () => {
+					await personalService.aggregatePreviousMonth()
 				}
 			),
 		})

@@ -4,10 +4,16 @@ import { analyticsService } from '@/app/api/clan/services/analytics'
 import { apiClient } from '@/app/interceptors/sc.interceptor'
 import { env } from '@/env'
 import { prisma } from '@/lib/prisma'
+import { mskDate, mskDay, mskMonthPeriod } from '@/lib/msk'
 import { deleteUpload, putUpload } from '@/lib/uploads'
 import type { PlayerResponse } from '@/types/player.type'
 import { decryptSecretJson, encryptSecret } from '@/utils/crypto'
 import { validateImageUpload } from '@/utils/upload-validation'
+import {
+	buildMonthlyData,
+	emptyStages,
+	type StageSummary,
+} from './monthly'
 
 interface ExboCharacterEntry {
 	information: { id: string; name: string }
@@ -136,6 +142,12 @@ class PersonalService {
 		) {
 			// другой персонаж — старые слепки статистики больше не валидны
 			await prisma.personalSnapshot.deleteMany({ where: { user_id } })
+			await prisma.personalDailySnapshot.deleteMany({
+				where: { user_id },
+			})
+			await prisma.personalMonthlySnapshot.deleteMany({
+				where: { user_id },
+			})
 		}
 
 		const profile = await prisma.personalProfile.upsert({
@@ -177,6 +189,10 @@ class PersonalService {
 		})
 		// слепки статистики старого персонажа
 		await prisma.personalSnapshot.deleteMany({ where: { user_id } })
+		await prisma.personalDailySnapshot.deleteMany({ where: { user_id } })
+		await prisma.personalMonthlySnapshot.deleteMany({
+			where: { user_id },
+		})
 		await prisma.personalProfile.deleteMany({ where: { user_id } })
 		return { success: true }
 	}
@@ -212,37 +228,303 @@ class PersonalService {
 			token
 		)
 
-		const snapshot = await prisma.personalSnapshot.create({
-			data: {
-				user_id,
-				region: profile.region,
-				character_name: data.username ?? profile.character_name,
-				stats: (data.stats ?? []) as never,
-				profile: {
-					uuid: data.uuid,
-					alliance: data.alliance,
-					lastLogin: data.lastLogin,
-					clan: data.clan
-						? {
-								id: data.clan.info?.id,
-								name: data.clan.info?.name,
-								tag: data.clan.info?.tag,
-							}
-						: null,
-				} as never,
-			},
-		})
+		const now = new Date()
+		const day = mskDay(now)
+		const stats = (data.stats ?? []) as never
+		const profileData = {
+			uuid: data.uuid,
+			alliance: data.alliance,
+			lastLogin: data.lastLogin,
+			clan: data.clan
+				? {
+						id: data.clan.info?.id,
+						name: data.clan.info?.name,
+						tag: data.clan.info?.tag,
+					}
+				: null,
+		} as never
+		const characterName = data.username ?? profile.character_name
+		const characterUuid = data.uuid ?? profile.character_uuid
 
-		await prisma.personalProfile.update({
-			where: { user_id },
-			data: {
-				last_snapshot_at: new Date(),
-				character_uuid: data.uuid ?? profile.character_uuid,
-				character_name: data.username ?? profile.character_name,
-			},
+		const snapshot = await prisma.$transaction(async (tx) => {
+			const created = await tx.personalSnapshot.create({
+				data: {
+					user_id,
+					region: profile.region,
+					character_name: characterName,
+					stats,
+					profile: profileData,
+				},
+			})
+
+			await tx.personalDailySnapshot.upsert({
+				where: { user_id_day: { user_id, day } },
+				create: {
+					user_id,
+					day,
+					region: profile.region,
+					character_name: characterName,
+					character_uuid: characterUuid,
+					stats,
+					profile: profileData,
+					captured_at: now,
+				},
+				update: {
+					region: profile.region,
+					character_name: characterName,
+					character_uuid: characterUuid,
+					stats,
+					profile: profileData,
+					captured_at: now,
+				},
+			})
+
+			await tx.personalProfile.update({
+				where: { user_id },
+				data: {
+					last_snapshot_at: now,
+					character_uuid: characterUuid,
+					character_name: characterName,
+				},
+			})
+
+			return created
 		})
 
 		return snapshot
+	}
+
+	private async monthStages(
+		user_id: number,
+		characterName: string,
+		start: Date,
+		end: Date
+	): Promise<StageSummary> {
+		const screenshotSelect = {
+			where: { ai_status: 'done' as const },
+			select: { ai_result: true },
+		}
+		const own = await prisma.stageSession.findMany({
+			where: {
+				creator_id: user_id,
+				clan_id: null,
+				started_at: { gte: start, lt: end },
+			},
+			include: { screenshots: screenshotSelect },
+		})
+		const attendance = await prisma.stageAttendance.findMany({
+			where: {
+				session: {
+					clan_id: { not: null },
+					started_at: { gte: start, lt: end },
+				},
+				OR: [
+					{ user_id },
+					{
+						name: {
+							equals: characterName,
+							mode: 'insensitive',
+						},
+					},
+				],
+			},
+			select: { session_id: true },
+		})
+		const clanIds = [...new Set(attendance.map((a) => a.session_id))]
+		const ownIds = new Set(own.map((s) => s.id))
+		const clanSessions =
+			clanIds.length > 0
+				? (
+						await prisma.stageSession.findMany({
+							where: { id: { in: clanIds } },
+							include: { screenshots: screenshotSelect },
+						})
+					).filter((s) => !ownIds.has(s.id))
+				: []
+
+		const name = characterName.trim().toLowerCase()
+		const played = new Set<number>()
+		let appearances = 0
+		let kills = 0
+		let deaths = 0
+		let assists = 0
+
+		for (const session of [...own, ...clanSessions]) {
+			for (const shot of session.screenshots) {
+				const result = shot.ai_result as {
+					players?: {
+						name: string
+						kills?: number
+						deaths?: number
+						assists?: number
+					}[]
+				} | null
+				const me = result?.players?.find(
+					(p) => p.name.trim().toLowerCase() === name
+				)
+				if (!me) continue
+				appearances++
+				kills += me.kills ?? 0
+				deaths += me.deaths ?? 0
+				assists += me.assists ?? 0
+				played.add(session.id)
+			}
+		}
+
+		if (played.size === 0 && appearances === 0) return emptyStages()
+		return {
+			sessions: played.size,
+			appearances,
+			kills,
+			deaths,
+			assists,
+			kd: deaths > 0 ? kills / deaths : kills,
+		}
+	}
+
+	async aggregateMonthForUser(
+		user_id: number,
+		year: number,
+		month: number
+	) {
+		const period = mskMonthPeriod(year, month)
+		const dayStart = new Date(Date.UTC(year, month - 1, 1))
+		const dayEnd = new Date(Date.UTC(year, month, 1))
+		const rows = await prisma.personalDailySnapshot.findMany({
+			where: { user_id, day: { gte: dayStart, lt: dayEnd } },
+			orderBy: { day: 'asc' },
+		})
+		if (rows.length === 0) return null
+
+		const profile = await prisma.personalProfile.findUnique({
+			where: { user_id },
+		})
+		const baseline = await prisma.personalDailySnapshot.findFirst({
+			where: { user_id, day: { lt: dayStart } },
+			orderBy: { day: 'desc' },
+		})
+		const last = rows[rows.length - 1]
+		const characterName =
+			last.character_name || profile?.character_name || ''
+		const region = last.region || profile?.region || 'RU'
+		const characterUuid =
+			last.character_uuid ?? profile?.character_uuid ?? null
+		const stages = await this.monthStages(
+			user_id,
+			characterName,
+			period.start,
+			period.end
+		)
+		const built = buildMonthlyData({
+			year,
+			month,
+			region,
+			characterName,
+			characterUuid,
+			days: rows.map((row) => ({
+				day: row.day,
+				stats: row.stats,
+				profile: row.profile,
+			})),
+			baseline: baseline
+				? {
+						day: baseline.day,
+						stats: baseline.stats,
+						profile: baseline.profile,
+					}
+				: null,
+			stages,
+		})
+
+		return prisma.personalMonthlySnapshot.upsert({
+			where: {
+				user_id_year_month: { user_id, year, month },
+			},
+			create: {
+				user_id,
+				year,
+				month,
+				region,
+				character_name: characterName,
+				character_uuid: characterUuid,
+				period_start: period.start,
+				period_end: period.end,
+				days_with_data: built.daysWithData,
+				first_day: built.firstDay,
+				last_day: built.lastDay,
+				data: built.data as never,
+			},
+			update: {
+				region,
+				character_name: characterName,
+				character_uuid: characterUuid,
+				period_start: period.start,
+				period_end: period.end,
+				days_with_data: built.daysWithData,
+				first_day: built.firstDay,
+				last_day: built.lastDay,
+				data: built.data as never,
+			},
+		})
+	}
+
+	async aggregateMonth(year: number, month: number, user_id?: number) {
+		const dayStart = new Date(Date.UTC(year, month - 1, 1))
+		const dayEnd = new Date(Date.UTC(year, month, 1))
+		const groups = await prisma.personalDailySnapshot.groupBy({
+			by: ['user_id'],
+			where: {
+				day: { gte: dayStart, lt: dayEnd },
+				...(user_id !== undefined ? { user_id } : {}),
+			},
+		})
+		let ok = 0
+		let failed = 0
+		for (const group of groups) {
+			try {
+				await this.aggregateMonthForUser(group.user_id, year, month)
+				ok++
+			} catch (err) {
+				failed++
+				console.warn(
+					`[Personal] monthly aggregate failed for user ${group.user_id} (${year}-${month}):`,
+					err
+				)
+			}
+		}
+		if (user_id === undefined) {
+			const cutoff = new Date(Date.UTC(year, month - 14, 1))
+			await prisma.personalDailySnapshot
+				.deleteMany({ where: { day: { lt: cutoff } } })
+				.catch((err) =>
+					console.warn('[Personal] daily prune failed:', err)
+				)
+		}
+		return { total: groups.length, ok, failed }
+	}
+
+	async aggregatePreviousMonth(now: Date = new Date()) {
+		const [year, month] = mskDate(now).split('-').map(Number)
+		let targetYear = year
+		let targetMonth = month - 1
+		if (targetMonth === 0) {
+			targetYear--
+			targetMonth = 12
+		}
+		return this.aggregateMonth(targetYear, targetMonth)
+	}
+
+	async getMonthlySnapshots(user_id: number, year?: number) {
+		return prisma.personalMonthlySnapshot.findMany({
+			where: { user_id, ...(year !== undefined ? { year } : {}) },
+			orderBy: [{ year: 'desc' }, { month: 'desc' }],
+		})
+	}
+
+	async getMonthlySnapshot(user_id: number, year: number, month: number) {
+		return prisma.personalMonthlySnapshot.findUnique({
+			where: { user_id_year_month: { user_id, year, month } },
+		})
 	}
 
 	async snapshotAll() {
